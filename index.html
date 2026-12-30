@@ -143,6 +143,8 @@ svg.spark{display:block;width:100%;height:30px;border-radius:12px;overflow:hidde
 
 /* ===== Trading-desk panels (design spec, Dec 30 2026) ===== */
 main.stack{display:flex;flex-direction:column;gap:20px}
+.pipepanel{position:relative;z-index:1;max-width:1600px;margin:20px auto 0;width:calc(100% - 48px)}
+@media(max-width:760px){.pipepanel{width:calc(100% - 24px);margin-top:14px}}
 .deskgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
 .panel{--accent:var(--hl);--accent-rgb:101,216,208;position:relative;overflow:hidden;isolation:isolate;min-width:0;padding:22px;
  background:linear-gradient(155deg,rgba(18,34,57,.86),var(--panel) 45%,rgba(10,18,34,.9));
@@ -886,7 +888,8 @@ function buildPanels(){
   const pipe = document.createElement("section"); pipe.className = "panel"; pipe.id = "pipeline"; pipe.setAttribute("aria-label","Pipeline feed");
   main.insertBefore(hm, desks);
   main.insertBefore(row, desks);
-  main.appendChild(pipe);
+  document.body.insertBefore(pipe, document.querySelector("footer"));
+  pipe.classList.add("pipepanel");
   buildHeatmap(); buildPipeline(); fillSelector();
   hm.addEventListener("click", e=>{ const b = e.target.closest(".tile"); if(b) selectMarket(b.dataset.desk, b.dataset.market, true); });
   document.getElementById("mkSel").addEventListener("change", e=>{ const [k,m] = e.target.value.split("|"); selectMarket(k, m, false); });
