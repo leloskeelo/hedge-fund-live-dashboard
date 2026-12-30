@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
 <style>
 :root{
  --bg:#040812;--panel:rgba(12,22,40,.82);--panel2:rgba(255,255,255,.035);--line:rgba(145,177,210,.18);
@@ -123,6 +124,126 @@ footer>div+div{margin-top:4px}
 svg.spark{display:block;width:100%;height:30px;border-radius:12px;overflow:hidden}
 :focus-visible{outline:2px solid var(--hl);outline-offset:3px;border-radius:12px}
 
+/* Reference check: Coinbase & Robinhood (design spec, Dec 30 2026) */
+.refsum{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:-2px 0 10px;color:var(--mut);font-size:11.5px}
+.refsum .badge{font-size:10.5px}
+.refgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.refcard{min-width:0;padding:12px 14px;border-radius:22px 18px 22px 18px;border:1px solid rgba(145,177,210,.12);
+ background:radial-gradient(ellipse at 100% 0%,rgba(var(--accent-rgb),.12),transparent 75%),var(--panel2);overflow-wrap:anywhere;transition:border-color 160ms ease,box-shadow 160ms ease}
+.refcard.off{border-color:rgba(255,129,144,.45);box-shadow:0 0 22px rgba(255,129,144,.14)}
+.refhead{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.refmk{font-weight:600;font-size:13px}
+.refpx{font:600 19px/1.25 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.035em;margin-top:7px}
+.refpx small{font:600 10px/1 var(--sans);color:var(--mut);letter-spacing:.08em;text-transform:uppercase;margin-right:5px;vertical-align:middle}
+.refcmp{font-size:11.5px;color:var(--mut);margin-top:4px;font-variant-numeric:tabular-nums}
+.refcmp b{font-family:var(--mono);font-weight:500;color:var(--txt)}
+.refcmp .diff{font-family:var(--mono);font-weight:600}
+.refage{font-size:11px;color:var(--mut);margin-top:3px}
+.refstat{margin-top:8px}
+
+/* ===== Trading-desk panels (design spec, Dec 30 2026) ===== */
+main.stack{display:flex;flex-direction:column;gap:20px}
+.deskgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.panel{--accent:var(--hl);--accent-rgb:101,216,208;position:relative;overflow:hidden;isolation:isolate;min-width:0;padding:22px;
+ background:linear-gradient(155deg,rgba(18,34,57,.86),var(--panel) 45%,rgba(10,18,34,.9));
+ border:1px solid var(--line);border-radius:28px 24px 28px 24px;box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.07);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.panel>h3:first-child,.desk .risk+.x{margin-top:0}
+.panel .sub{margin:-4px 0 12px}
+.panel-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.panel-head h3{margin-top:0}
+.chartrow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pillsel{appearance:none;-webkit-appearance:none;background:rgba(255,255,255,.05) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23acb9cb' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 12px center;color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:6px 30px 6px 14px;font:600 12px var(--sans);max-width:100%}
+.pillsel option,.pillsel optgroup{background:#0c1628;color:var(--txt)}
+.tgroup{display:inline-flex;gap:3px;padding:3px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid rgba(145,177,210,.12)}
+.tbtn{border:0;background:transparent;color:var(--mut);font:600 11.5px var(--sans);padding:4px 12px;border-radius:999px;cursor:pointer;transition:background-color 160ms ease,color 160ms ease}
+.tbtn[aria-pressed="true"]{background:rgba(var(--accent-rgb),.22);color:var(--txt);box-shadow:0 0 14px rgba(var(--accent-rgb),.18)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;color:var(--mut);font-size:11px;margin:4px 0 8px}
+.legend i{display:inline-block;width:16px;height:3px;border-radius:999px;vertical-align:middle;margin-right:5px}
+.chartwrap{position:relative;height:440px;border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 50% 110%,rgba(var(--accent-rgb),.08),transparent 70%),rgba(3,9,20,.28);border:1px solid rgba(145,177,210,.09)}
+.chartmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:13px;pointer-events:none}
+.chartnote{color:var(--mut);font-size:11.5px;margin-top:8px}
+/* heatmap */
+.hmgroups{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.hmgroup{min-width:0;--accent:var(--hl);--accent-rgb:101,216,208}
+.hmgroup.us{--accent:var(--us);--accent-rgb:191,165,255}
+.hmlabel{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:12px;font-weight:600;margin-bottom:8px}
+.hmtiles{display:flex;flex-wrap:wrap;gap:8px}
+.tile{flex:0 1 var(--basis,110px);min-width:84px;max-width:100%;min-height:92px;border:1px solid rgba(145,177,210,.12);border-radius:20px 16px 20px 16px;padding:10px 12px;text-align:left;color:var(--txt);cursor:pointer;background:var(--panel2);font-family:var(--sans);transition:transform 160ms ease,box-shadow 160ms ease,border-color 160ms ease;overflow:hidden}
+.tile:hover{transform:translateY(-1px);border-color:rgba(145,177,210,.3)}
+.tile.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 0 20px rgba(var(--accent-rgb),.35)}
+.tile .tm{display:block;font-weight:700;font-size:13px}
+.tile .tp{display:block;font:500 12px var(--mono);margin-top:3px;font-variant-numeric:tabular-nums}
+.tile .tc{display:block;font:600 13px var(--mono);margin-top:2px}
+.tile .tv{display:block;color:rgba(241,240,232,.75);font:500 10.5px var(--mono);margin-top:3px}
+/* order book */
+.obsum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.obmini{min-width:0;padding:8px 10px;border-radius:16px 14px 16px 14px;background:var(--panel2);border:1px solid rgba(145,177,210,.1);overflow-wrap:anywhere}
+.obmini .l{font-size:9.5px;margin-bottom:2px}
+.obmini .v{font:600 13px var(--mono);letter-spacing:-.03em}
+.obrows{display:flex;flex-direction:column;gap:2px}
+.obrow{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);gap:6px;padding:3px 10px;border-radius:999px;font:500 11.5px var(--mono);font-variant-numeric:tabular-nums;overflow:hidden;isolation:isolate}
+.obrow span{position:relative;z-index:1;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.obrow span:first-child{text-align:left}
+.obrow::before{content:"";position:absolute;z-index:0;top:0;bottom:0;width:var(--w,0%);border-radius:999px;transition:width 300ms ease}
+.obrow.ask::before{right:0;background:linear-gradient(270deg,rgba(255,129,144,.32),rgba(255,129,144,.08))}
+.obrow.bid::before{left:0;background:linear-gradient(90deg,rgba(108,229,181,.32),rgba(108,229,181,.08))}
+.obrow.ask span:first-child{color:var(--red)}
+.obrow.bid span:first-child{color:var(--grn)}
+.obmid{display:flex;justify-content:space-between;gap:8px;margin:5px 0;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.05);font:600 11.5px var(--mono);color:var(--txt)}
+.obhead{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);gap:6px;padding:0 10px 3px;color:var(--mut);font:600 10px var(--sans);text-transform:uppercase;letter-spacing:.06em}
+.obhead span{text-align:right}.obhead span:first-child{text-align:left}
+.imb{margin-top:12px}
+.imbbar{display:flex;height:10px;border-radius:999px;overflow:hidden;background:rgba(145,177,210,.14);margin-top:6px}
+.imbbar span{display:block;height:100%;transition:width 300ms ease}
+.imbbar .b{background:linear-gradient(90deg,rgba(108,229,181,.6),var(--grn));border-radius:999px}
+.imbbar .a{background:linear-gradient(90deg,var(--red),rgba(255,129,144,.6));border-radius:999px;margin-left:3px}
+.obnote{color:var(--mut);font-size:11px;margin-top:10px}
+/* risk dial */
+.risk{display:grid;grid-template-columns:128px minmax(0,1fr);gap:14px;align-items:center;margin-top:10px;padding:14px 16px;border-radius:22px 20px 22px 20px;background:var(--panel2);border:1px solid rgba(145,177,210,.12)}
+.dial{position:relative;width:128px;height:112px}
+.dial svg{display:block;width:128px;height:112px}
+.dial .dv{position:absolute;left:0;right:0;top:40px;text-align:center;font:600 20px var(--mono);letter-spacing:-.03em}
+.dial .dl{position:absolute;left:0;right:0;top:66px;text-align:center;color:var(--mut);font-size:10px}
+.riskfigs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;min-width:0}
+.riskfigs .l{font-size:10px;margin-bottom:2px}
+.riskfigs .v{font:600 14px var(--mono)}
+.riskfigs .s{font-size:11px}
+/* pipeline */
+.pipecols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.pipecol{min-width:0;--accent:var(--hl);--accent-rgb:101,216,208}
+.pipecol.us{--accent:var(--us);--accent-rgb:191,165,255}
+.pipelist{display:flex;flex-direction:column;gap:6px;max-height:640px;overflow-y:auto;padding-right:4px;scrollbar-width:thin;scrollbar-color:rgba(145,177,210,.3) transparent}
+.pipe{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start;padding:9px 12px 9px 9px;border-radius:18px 16px 18px 16px;background:rgba(255,255,255,.028);border:1px solid rgba(145,177,210,.08)}
+.pico{width:34px;height:34px;border-radius:50% 46% 52% 48%;display:flex;align-items:center;justify-content:center;font-size:15px;background:rgba(var(--accent-rgb),.14)}
+.pico.kill,.pico.stop{background:rgba(255,129,144,.16)}
+.pico.pass,.pico.tp{background:rgba(108,229,181,.15)}
+.pico.banker{background:rgba(191,165,255,.16)}
+.pico.fill{background:rgba(244,199,121,.16)}
+.ptop{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;font-size:12.5px}
+.ptop b{font-weight:600}
+.ptop .pm{font-family:var(--mono);font-size:11.5px}
+.ptop .pt{margin-left:auto;color:var(--mut);font:500 10.5px var(--mono)}
+.preason{color:var(--mut);font-size:11.5px;line-height:1.45;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:1199px){
+ .deskgrid,.chartrow,.hmgroups,.pipecols{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:760px){
+ main.stack{gap:14px}
+ .panel{padding:14px;border-radius:26px 22px 26px 22px}
+ .chartwrap{height:340px}
+ .hmtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .tile{min-width:0;min-height:80px;padding:8px 9px}
+ .tile .tm{font-size:12px}
+ .obsum{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .risk{grid-template-columns:112px minmax(0,1fr);padding:12px}
+ .pipelist{max-height:520px}
+}
+@media(max-width:400px){
+ .risk{grid-template-columns:minmax(0,1fr);justify-items:center}
+ .riskfigs{width:100%}
+}
+
 @media(max-width:760px){
  header{top:6px;width:calc(100% - 24px);margin-top:6px;padding:9px 12px;gap:4px;border-radius:24px}
  .brand{gap:8px;flex-wrap:nowrap}
@@ -167,7 +288,13 @@ svg.spark{display:block;width:100%;height:30px;border-radius:12px;overflow:hidde
  .records td::before{content:attr(data-label);display:block;color:var(--mut);font:500 10.5px/1.4 var(--sans);letter-spacing:.04em;margin-bottom:2px}
  .chartbox{height:200px;padding:10px}
  .counts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .refgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .refcard{padding:11px 12px}
+ .refpx{font-size:17px}
  footer{padding:20px 18px 28px}
+}
+@media(max-width:400px){
+ .refgrid{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:480px){
  .secondary-grid{grid-template-columns:minmax(0,1fr)}
@@ -197,6 +324,8 @@ svg.spark{display:block;width:100%;height:30px;border-radius:12px;overflow:hidde
  <div><span class="dot" style="background:var(--grn)"></span>Live = price fetched by your browser straight from the public market API.
  <span class="dot" style="background:var(--amb);margin-left:10px"></span>From desk feed = the desk's last recorded price, with its time.
  <span class="dot" style="background:var(--red);margin-left:10px"></span>Stale = no fresh price.</div>
+ <div>Reference check compares each desk's price with Coinbase (live in your browser, every 8 s) and Robinhood (from the desk snapshot, with its quote time). Differences over 0.5% are flagged unless the reference quote is older than 15 minutes. xyz:SP500 and xyz:GOLD are shown next to SPY and GLD without a percentage, because they trade on a different scale.</div>
+ <div>Candles and order books come from public Hyperliquid and Coinbase market data in your browser. US stock candles and books use the matching Hyperliquid xyz perp as a proxy. Heatmap volume, risk figures and the pipeline feed come from the desk snapshot.</div>
  <div>Desk balances, positions, trades and idea counts come from the desk snapshot, which is updated on a schedule (morning recap and overnight checks). Open-position profit/loss is recomputed from live prices. All times are Central Time (CT). Simulated paper results, not investment advice.</div>
 </footer>
 
@@ -207,7 +336,9 @@ const POLL_MS = 8000, SNAP_MS = 60000, SLOW_MS = 60000;
 const HL = "https://api.hyperliquid.xyz/info";
 const ALPACA_Q = "https://data.alpaca.markets/v1beta3/crypto/us/latest/quotes?symbols=BTC/USD,ETH/USD,SOL/USD";
 const CNBC_Q = "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=NVDA|TSLA|AAPL|MU|SPY|GLD&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json";
-const state = { snap:null, live:{}, prev:{}, ref1h:{}, charts:{}, flash:{}, built:false, lastLiveOk:null, errs:{} };
+const state = { snap:null, live:{}, prev:{}, ref1h:{}, charts:{}, flash:{}, built:false, lastLiveOk:null, errs:{}, cb:{}, cbLastOk:null };
+const COINBASE_T = "https://api.exchange.coinbase.com/products/";
+const REF_OFF_PCT = 0.5, REF_OLD_MS = 15*60e3;
 
 const ctFmt = new Intl.DateTimeFormat("en-US",{timeZone:"America/Chicago",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",second:"2-digit"});
 const ctShort = new Intl.DateTimeFormat("en-US",{timeZone:"America/Chicago",hour:"numeric",minute:"2-digit",second:"2-digit"});
@@ -236,6 +367,7 @@ async function pollLive(){
     hlPost({type:"allMids"}).then(d=>{ for(const s of ["BTC","ETH","SOL"]) if(d[s]!=null) setLive("hl", s, num(d[s]), now, now, "Hyperliquid API"); }).catch(e=>{ state.errs.hl = e.message; }),
     hlPost({type:"allMids", dex:"xyz"}).then(d=>{ for(const s of ["xyz:NVDA","xyz:TSLA","xyz:AAPL","xyz:MU","xyz:SP500","xyz:GOLD"]) if(d[s]!=null) setLive("hl", s, num(d[s]), now, now, "Hyperliquid API"); }).catch(e=>{ state.errs.hl = e.message; }),
     jfetch(ALPACA_Q).then(d=>{ const q=d.quotes||{}; for(const s of ["BTC/USD","ETH/USD","SOL/USD"]){ const x=q[s]; if(x && x.bp>0 && x.ap>0){ setLive("us", s, (x.bp+x.ap)/2, Date.parse(x.t)||now, now, "Alpaca crypto"); } } }).catch(e=>{ state.errs.alp = e.message; }),
+    ...["BTC","ETH","SOL"].map(c => jfetch(COINBASE_T + c + "-USD/ticker").then(t=>{ const v=num(t.price); if(v>0){ state.cb[c]={price:v, quoteMs:Date.parse(t.time)||now, fetchMs:now}; state.cbLastOk=now; } }).catch(e=>{ state.errs.cb = e.message; })),
     jfetch(CNBC_Q).then(d=>{ const arr=(((d||{}).FormattedQuoteResult||{}).FormattedQuote)||[]; for(const q of arr){ let last=num(q.last), t=Date.parse(q.last_time); const ext=q.ExtendedMktQuote||{}; if(q.curmktstatus && q.curmktstatus!=="REG_MKT" && num(ext.last)){ last=num(ext.last); t=Date.parse(ext.last_time)||t; } if(last){ setLive("us", q.symbol, last, t||now, now, "CNBC quote", q.curmktstatus); } } }).catch(e=>{ state.errs.cnbc = e.message; }),
   ];
   await Promise.allSettled(jobs);
@@ -327,8 +459,13 @@ function build(){
       <div class="sub">${esc(d.run)} · ${esc(d.style)}<br>Started ${esc(d.runStartCt)} · Ends ${esc(d.runEndCt)}${d.halted ? ' · <span class="down">HALTED</span>' : ""}</div>
     </div>
     <div class="kpis" id="kpi-${d.key}"></div>
+    <h3>Risk dial</h3>
+    <div class="risk" id="risk-${d.key}"></div>
     <h3>Live prices</h3>
     <div class="tw"><table class="prices" role="table"><colgroup><col class="c-market"><col class="c-price"><col class="c-change"><col class="c-source"><col class="c-age"><col class="c-trend"></colgroup><thead role="rowgroup"><tr role="row"><th role="columnheader">Market</th><th role="columnheader">Price</th><th role="columnheader">1h</th><th role="columnheader">Source</th><th role="columnheader">Age</th><th role="columnheader">Trend</th></tr></thead><tbody role="rowgroup" id="px-${d.key}"></tbody></table></div>
+    <h3>Reference check · Coinbase ${String.fromCharCode(38)} Robinhood</h3>
+    <div class="refsum" id="refsum-${d.key}"></div>
+    <div class="refgrid" id="ref-${d.key}"></div>
     <h3>Open positions</h3>
     <div class="tw" id="pos-${d.key}"></div>
     <h3>Equity curve (realized balance, this run)</h3>
@@ -339,6 +476,433 @@ function build(){
     <div class="counts" id="cnt-${d.key}"></div>
   </section>`).join("");
   state.built = true;
+  buildPanels();
+}
+
+// ---------- reference check: Coinbase (live) & Robinhood (snapshot) ----------
+const REF_MAP = {
+  hl: [
+    {m:"BTC", src:"Coinbase", sym:"BTC-USD"}, {m:"ETH", src:"Coinbase", sym:"ETH-USD"}, {m:"SOL", src:"Coinbase", sym:"SOL-USD"},
+    {m:"xyz:NVDA", src:"Robinhood", sym:"NVDA"}, {m:"xyz:TSLA", src:"Robinhood", sym:"TSLA"}, {m:"xyz:AAPL", src:"Robinhood", sym:"AAPL"}, {m:"xyz:MU", src:"Robinhood", sym:"MU"},
+    {m:"xyz:SP500", src:"Robinhood", sym:"SPY", scale:true}, {m:"xyz:GOLD", src:"Robinhood", sym:"GLD", scale:true},
+  ],
+  us: [
+    {m:"BTC/USD", src:"Coinbase", sym:"BTC-USD"}, {m:"ETH/USD", src:"Coinbase", sym:"ETH-USD"}, {m:"SOL/USD", src:"Coinbase", sym:"SOL-USD"},
+    {m:"NVDA", src:"Robinhood", sym:"NVDA"}, {m:"TSLA", src:"Robinhood", sym:"TSLA"}, {m:"AAPL", src:"Robinhood", sym:"AAPL"},
+    {m:"MU", src:"Robinhood", sym:"MU"}, {m:"SPY", src:"Robinhood", sym:"SPY"}, {m:"GLD", src:"Robinhood", sym:"GLD"},
+  ],
+};
+function snapRef(source, sym){
+  const qs = (((state.snap||{}).references)||{}).quotes || [];
+  return qs.find(q => q && q.source===source && q.symbol===sym && q.price>0) || null;
+}
+function refQuote(r){
+  const now = Date.now();
+  if(r.src==="Coinbase"){
+    const c = r.sym.split("-")[0];
+    const L = state.cb[c];
+    if(L && now - L.fetchMs < 60000) return {price:L.price, quoteMs:L.quoteMs, live:true};
+    const q = snapRef("Coinbase", r.sym);
+    return q ? {price:q.price, quoteMs:q.quoteMs, live:false} : null;
+  }
+  const q = snapRef("Robinhood", r.sym);
+  return q ? {price:q.price, quoteMs:q.quoteMs, live:false} : null;
+}
+function renderRefs(d, priceOf){
+  const now = Date.now();
+  let ok=0, off=0, other=0, cbLive=false, cbSnap=false;
+  const cards = (REF_MAP[d.key]||[]).map(r=>{
+    const m = d.markets.find(x=>x.market===r.m);
+    const dp = priceOf[r.m] || (m ? deskPrice(d, m) : null);
+    const desk = dp && dp.price ? dp.price : null;
+    const q = refQuote(r);
+    if(r.src==="Coinbase" && q){ if(q.live) cbLive=true; else cbSnap=true; }
+    let diff = null, status, label, clsName="";
+    const qAge = q && q.quoteMs ? Math.max(0, now - q.quoteMs) : null;
+    if(!q){ status="none"; label="no reference"; }
+    else if(!desk){ status="nodesk"; label="no desk price"; }
+    else if(r.scale){ status="scale"; label="different scale"; }
+    else {
+      diff = (desk / q.price - 1) * 100;
+      if(qAge==null || qAge > REF_OLD_MS){ status="old"; label="older quote"; }
+      else if(Math.abs(diff) > REF_OFF_PCT){ status="off"; label="off >0.5%"; clsName=" off"; }
+      else { status="ok"; label="in line"; }
+    }
+    if(status==="ok") ok++; else if(status==="off") off++; else other++;
+    const pill = status==="ok" ? "b-live" : (status==="off" ? "b-stale" : (status==="old" ? "b-desk" : "b-closed"));
+    const srcPill = r.src==="Coinbase"
+      ? (q && q.live ? '<span class="badge b-live">Coinbase · live</span>' : '<span class="badge b-desk">Coinbase · snapshot</span>')
+      : '<span class="badge b-desk">Robinhood · snapshot</span>';
+    const srcLabel = r.src==="Robinhood" && r.scale ? ' <span class="muted">(' + esc(r.sym) + ')</span>' : "";
+    const diffTxt = diff==null ? "" : ' · <span class="diff ' + (status==="old" ? "muted" : (status==="off" ? "down" : "")) + '">' + pct(diff) + '</span>';
+    const ageTxt = !q ? "no quote" : ("quote " + age(qAge) + " old" + (!q.live && q.quoteMs ? " · " + ctS(q.quoteMs) : ""));
+    return '<div class="refcard' + clsName + '" data-status="' + status + '"><div class="refhead"><span class="refmk">' + esc(r.m) + srcLabel + '</span>' + srcPill + '</div>'
+      + '<div class="refpx"><small>ref</small>' + (q ? px(q.price) : "—") + '</div>'
+      + '<div class="refcmp">Desk <b>' + (desk ? px(desk) : "—") + '</b>' + diffTxt + '</div>'
+      + '<div class="refage">' + esc(ageTxt) + '</div>'
+      + '<div class="refstat"><span class="badge ' + pill + '">' + label + '</span></div></div>';
+  }).join("");
+  const el = document.getElementById("ref-"+d.key); if(!el) return;
+  el.innerHTML = cards;
+  const cbTxt = cbLive ? ('<span class="badge b-live">Coinbase live ' + esc(ctS(state.cbLastOk)) + '</span>')
+    : (cbSnap ? '<span class="badge b-desk">Coinbase from snapshot</span>' : '<span class="badge b-closed">Coinbase unavailable</span>');
+  document.getElementById("refsum-"+d.key).innerHTML =
+    '<span class="badge ' + (ok ? "b-live" : "b-closed") + '">' + ok + ' in line</span><span class="badge ' + (off ? "b-stale" : "b-closed") + '">' + off + ' off by >0.5%</span><span class="badge b-closed">' + other + ' not checked</span>' + cbTxt;
+}
+
+// ================= Trading-desk panels =================
+const LWC_OK = typeof LightweightCharts !== "undefined";
+const chartState = { desk:"hl", market:"BTC", tf:"15m", chart:null, candles:null, vol:null, ema20:null, ema50:null, lines:[], loadedKey:"", bookSrc:null, bookTimer:null, candleTimer:null };
+
+function deskOf(key){ return ((state.snap||{}).desks||[]).find(d=>d.key===key); }
+function marketRow(key, m){ const d=deskOf(key); return d ? d.markets.find(x=>x.market===m) : null; }
+function liveInfo(key, m){ const d=deskOf(key), row=marketRow(key,m); if(!d||!row) return null; return deskPrice(d,row); }
+function chg1h(key, m){
+  const p = liveInfo(key, m); const ref = state.ref1h[key+"|"+m];
+  if(p && p.price && ref) return (p.price/ref - 1)*100;
+  const row = marketRow(key,m); return row ? row.chg1hPct : null;
+}
+function fmtVol(v){ if(v==null||isNaN(v)) return "vol —"; if(v>=1e9) return "$"+(v/1e9).toFixed(2)+"B"; if(v>=1e6) return "$"+(v/1e6).toFixed(1)+"M"; if(v>=1e3) return "$"+(v/1e3).toFixed(0)+"K"; return "$"+v.toFixed(0); }
+function marketLabel(key, m){ return (key==="hl" ? "Hyperliquid " : "US ") + m; }
+
+// ---------- heatmap ----------
+function buildHeatmap(){
+  const root = document.getElementById("heatmap");
+  root.innerHTML = '<div class="panel-head"><h3>Market heatmap · 1h change</h3></div>'
+    + '<div class="sub">Tile color = live 1h change, tile size = 1h USD volume. Tap a tile to open it in the chart.</div>'
+    + '<div class="hmgroups">' + state.snap.desks.map(d => '<div class="hmgroup ' + (d.key==="us"?"us":"") + '"><div class="hmlabel"><span class="desk-mark" aria-hidden="true"></span>' + esc(d.label) + '</div><div class="hmtiles" id="hm-' + d.key + '"></div></div>').join("") + '</div>';
+}
+function renderHeatmap(){
+  if(!state.snap) return;
+  for(const d of state.snap.desks){
+    const el = document.getElementById("hm-"+d.key); if(!el) continue;
+    const vols = d.markets.map(m=>m.vol1hUsd||0); const mx = Math.max(...vols, 1);
+    el.innerHTML = d.markets.map(m=>{
+      const ch = chg1h(d.key, m.market);
+      const p = liveInfo(d.key, m.market);
+      const inten = ch==null ? 0 : Math.min(1, Math.abs(ch)/2);
+      const a = (0.08 + 0.47*inten).toFixed(3);
+      const bg = ch==null || Math.abs(ch) < 0.005 ? "rgba(255,255,255,.035)" : (ch>0 ? "rgba(108,229,181,"+a+")" : "rgba(255,129,144,"+a+")");
+      const basis = Math.round(84 + 136*Math.sqrt((m.vol1hUsd||0)/mx));
+      const sel = chartState.desk===d.key && chartState.market===m.market;
+      return '<button type="button" class="tile' + (sel?" sel":"") + '" style="--basis:' + basis + 'px;background:' + bg + '" data-desk="' + d.key + '" data-market="' + esc(m.market) + '" aria-pressed="' + sel + '" aria-label="' + esc(marketLabel(d.key,m.market)) + ', open in chart">'
+        + '<span class="tm">' + esc(m.market) + '</span><span class="tp">' + (p ? px(p.price) : "—") + '</span>'
+        + '<span class="tc">' + (ch==null ? "—" : (ch>0?"▲ ":(ch<0?"▼ ":"")) + pct(ch)) + '</span><span class="tv">' + fmtVol(m.vol1hUsd) + ' 1h</span></button>';
+    }).join("");
+  }
+}
+
+// ---------- selection ----------
+function selectMarket(key, m, scroll){
+  chartState.desk = key; chartState.market = m; chartState.bookSrc = null;
+  const sel = document.getElementById("mkSel"); if(sel) sel.value = key + "|" + m;
+  renderHeatmap();
+  loadCandles(true);
+  loadBook();
+  if(scroll){ const c = document.getElementById("candles"); if(c) c.scrollIntoView({behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start"}); }
+}
+function fillSelector(){
+  const sel = document.getElementById("mkSel"); if(!sel || !state.snap) return;
+  sel.innerHTML = state.snap.desks.map(d => '<optgroup label="' + esc(d.label) + '">' + d.markets.map(m => '<option value="' + d.key + '|' + esc(m.market) + '">' + esc(marketLabel(d.key, m.market)) + '</option>').join("") + '</optgroup>').join("");
+  sel.value = chartState.desk + "|" + chartState.market;
+}
+
+// ---------- candles ----------
+const TF_SEC = {"5m":300, "15m":900, "1h":3600};
+const CB_GRAN = {"5m":300, "15m":900, "1h":3600};
+const US_PROXY = {"NVDA":"xyz:NVDA","TSLA":"xyz:TSLA","AAPL":"xyz:AAPL","MU":"xyz:MU","SPY":"xyz:SP500","GLD":"xyz:GOLD"};
+function ctShift(sec){
+  // lightweight-charts shows UTC; shift timestamps so axis reads Central Time
+  const d = new Date(sec*1000);
+  const utc = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds());
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"America/Chicago",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(d).map(p=>[p.type,p.value]));
+  const local = Date.UTC(+parts.year, +parts.month-1, +parts.day, +parts.hour, +parts.minute, +parts.second);
+  return sec + Math.round((local - utc)/1000);
+}
+async function fetchCandles(key, m, tf){
+  const n = 170, now = Date.now(), start = now - n*TF_SEC[tf]*1000;
+  const hlCandles = async coin => {
+    const body = {type:"candleSnapshot", req:{coin, interval:tf, startTime:start, endTime:now}};
+    if(coin.startsWith("xyz:")) body.dex = "xyz";
+    const c = await hlPost(body);
+    return {src:"Hyperliquid", proxy:false, rows:(c||[]).map(b=>({t:Math.floor(b.t/1000), o:num(b.o), h:num(b.h), l:num(b.l), c:num(b.c), v:num(b.v)}))};
+  };
+  if(key==="hl") return hlCandles(m);
+  if(m.endsWith("/USD")){
+    const pair = m.replace("/","-");
+    try{
+      const c = await jfetch("https://api.exchange.coinbase.com/products/" + pair + "/candles?granularity=" + CB_GRAN[tf]);
+      const rows = (c||[]).map(b=>({t:b[0], l:num(b[1]), h:num(b[2]), o:num(b[3]), c:num(b[4]), v:num(b[5])})).sort((a,b)=>a.t-b.t);
+      if(rows.length) return {src:"Coinbase", proxy:false, rows};
+    }catch(e){}
+    const r = await hlCandles(m.split("/")[0]); r.proxy = true; r.src = "Hyperliquid (Coinbase unavailable)"; return r;
+  }
+  const r = await hlCandles(US_PROXY[m] || m); r.proxy = true; r.src = "Hyperliquid " + (US_PROXY[m]||m) + " perp (proxy)"; r.scale = (m==="SPY"||m==="GLD"); return r;
+}
+function ema(vals, n){
+  const k = 2/(n+1); const out = []; let e = null;
+  for(let i=0;i<vals.length;i++){
+    if(i < n-1){ out.push(null); continue; }
+    if(e==null){ e = vals.slice(0,n).reduce((a,b)=>a+b,0)/n; } else { e = vals[i]*k + e*(1-k); }
+    out.push(e);
+  }
+  return out;
+}
+function ensureChart(){
+  if(chartState.chart || !LWC_OK) return;
+  const el = document.getElementById("candleChart");
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const chart = LightweightCharts.createChart(el, {
+    autoSize:true,
+    layout:{ background:{type:"solid", color:"rgba(0,0,0,0)"}, textColor:"#acb9cb", fontFamily:"JetBrains Mono, monospace", fontSize:11 },
+    grid:{ vertLines:{color:"rgba(145,177,210,.05)"}, horzLines:{color:"rgba(145,177,210,.07)"} },
+    rightPriceScale:{ borderVisible:false, scaleMargins:{top:0.08, bottom:0.22} },
+    timeScale:{ borderVisible:false, timeVisible:true, secondsVisible:false, rightOffset:4 },
+    crosshair:{ mode: LightweightCharts.CrosshairMode.Normal, vertLine:{color:"rgba(145,177,210,.35)", labelBackgroundColor:"#1a2740"}, horzLine:{color:"rgba(145,177,210,.35)", labelBackgroundColor:"#1a2740"} },
+    handleScroll: !reduced ? true : true,
+  });
+  chartState.chart = chart;
+  chartState.candles = chart.addCandlestickSeries({ upColor:"#6ce5b5", downColor:"#ff8190", wickUpColor:"#6ce5b5", wickDownColor:"#ff8190", borderVisible:false, priceLineVisible:true, priceLineColor:"rgba(241,240,232,.35)" });
+  chartState.ema20 = chart.addLineSeries({ color:"#f4c779", lineWidth:2, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false });
+  chartState.ema50 = chart.addLineSeries({ color:"#bfa5ff", lineWidth:2, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false });
+  chartState.vol = chart.addHistogramSeries({ priceFormat:{type:"volume"}, priceScaleId:"vol", priceLineVisible:false, lastValueVisible:false });
+  chart.priceScale("vol").applyOptions({ scaleMargins:{top:0.82, bottom:0}, borderVisible:false });
+}
+let candleSeq = 0;
+async function loadCandles(fit){
+  const key = chartState.desk, m = chartState.market, tf = chartState.tf;
+  const title = document.getElementById("candleTitle");
+  if(title) title.textContent = "Candles · " + marketLabel(key, m) + " · " + tf;
+  const msg = document.getElementById("chartMsg");
+  if(!LWC_OK){ if(msg){ msg.style.display="flex"; msg.textContent="Chart library unavailable."; } return; }
+  ensureChart();
+  const seq = ++candleSeq;
+  const k = key+"|"+m+"|"+tf;
+  if(chartState.loadedKey !== k && msg){ msg.style.display="flex"; msg.textContent="Loading candles…"; }
+  try{
+    const res = await fetchCandles(key, m, tf);
+    if(seq !== candleSeq) return;
+    const rows = res.rows.filter(r=>r.o!=null && r.c!=null).sort((a,b)=>a.t-b.t);
+    if(!rows.length) throw new Error("no candles");
+    const data = rows.map(r=>({ time: ctShift(r.t), open:r.o, high:r.h, low:r.l, close:r.c }));
+    // dedupe times
+    const seen = new Set(); const dd = data.filter(x=>{ if(seen.has(x.time)) return false; seen.add(x.time); return true; });
+    chartState.candles.setData(dd);
+    chartState.vol.setData(rows.filter(r=>seen.has(ctShift(r.t))).map((r,i)=>({ time: ctShift(r.t), value: (r.v||0) * (res.src==="Coinbase" ? r.c : r.c), color: r.c>=r.o ? "rgba(108,229,181,.35)" : "rgba(255,129,144,.35)" })));
+    const closes = rows.map(r=>r.c);
+    const e20 = ema(closes, 20), e50 = ema(closes, 50);
+    chartState.ema20.setData(rows.map((r,i)=>({time:ctShift(r.t), value:e20[i]})).filter(x=>x.value!=null));
+    chartState.ema50.setData(rows.map((r,i)=>({time:ctShift(r.t), value:e50[i]})).filter(x=>x.value!=null));
+    applyMarkers(rows);
+    if(fit || chartState.loadedKey !== k) chartState.chart.timeScale().fitContent();
+    chartState.loadedKey = k;
+    if(msg) msg.style.display="none";
+    const note = document.getElementById("chartNote");
+    if(note){
+      let t = "Source: " + res.src + ". Times in CT.";
+      if(res.scale) t += " " + m + " and its proxy trade on different scales; levels from the desk are not drawn.";
+      note.textContent = t;
+    }
+    chartState.lastSrc = res; chartState.rows = rows;
+  }catch(e){
+    if(seq !== candleSeq) return;
+    if(msg){ msg.style.display="flex"; msg.textContent="Candles unavailable right now."; }
+  }
+}
+function applyMarkers(rows){
+  const key = chartState.desk, m = chartState.market;
+  const d = deskOf(key); if(!d || !chartState.candles) return;
+  for(const l of chartState.lines){ try{ chartState.candles.removePriceLine(l); }catch(e){} }
+  chartState.lines = [];
+  const src = chartState.lastSrc || {};
+  const scaleMismatch = !!src.scale;
+  const accent = key==="hl" ? "#65d8d0" : "#bfa5ff";
+  const LS = LightweightCharts.LineStyle;
+  if(!scaleMismatch){
+    for(const p of (state.snap.positions||[]).filter(p=>p.desk===key && p.market===m)){
+      chartState.lines.push(chartState.candles.createPriceLine({ price:p.entry, color:accent, lineWidth:1, lineStyle:LS.Dashed, axisLabelVisible:true, title:"Entry " + p.side }));
+      if(p.stop) chartState.lines.push(chartState.candles.createPriceLine({ price:p.stop, color:"#ff8190", lineWidth:1, lineStyle:LS.Dashed, axisLabelVisible:true, title:"Stop" }));
+      (p.tps||[]).forEach((tp,i)=>{ if(tp) chartState.lines.push(chartState.candles.createPriceLine({ price:tp, color:"#6ce5b5", lineWidth:1, lineStyle:LS.Dotted, axisLabelVisible:true, title:"TP" + (i+1) })); });
+    }
+  }
+  const tf = TF_SEC[chartState.tf];
+  const first = rows.length ? rows[0].t : 0;
+  const markers = [];
+  for(const ev of (d.chartMarks||[]).filter(e=>e.market===m)){
+    const t = Math.floor(ev.ms/1000);
+    if(t < first - tf) continue;
+    // snap to candle open
+    let ct = null;
+    for(const r of rows){ if(r.t <= t && t < r.t + tf){ ct = r.t; break; } }
+    if(ct==null) continue;
+    const long = ev.side === "LONG";
+    let mk;
+    if(ev.type==="SNIPER_PAPER_FILL") mk = { position: long ? "belowBar" : "aboveBar", color: "#f4c779", shape: long ? "arrowUp" : "arrowDown", text: "Entry " + (long?"L":"S") };
+    else if(ev.type.startsWith("PAPER_TP")) mk = { position: long ? "aboveBar" : "belowBar", color: "#6ce5b5", shape: "circle", text: ev.type.replace("PAPER_","") };
+    else if(ev.type==="PAPER_STOP_OUT") mk = { position: long ? "belowBar" : "aboveBar", color: "#ff8190", shape: "square", text: "Stop" };
+    else mk = { position: long ? "aboveBar" : "belowBar", color: "#acb9cb", shape: "circle", text: "Exit" };
+    mk.time = ctShift(ct);
+    markers.push(mk);
+  }
+  markers.sort((a,b)=>a.time-b.time);
+  chartState.candles.setMarkers(markers);
+}
+
+// ---------- order book ----------
+function bookSources(key, m){
+  if(key==="hl") return [{id:"hl", label:"Hyperliquid", coin:m}];
+  if(m.endsWith("/USD")) return [{id:"hl", label:"Hyperliquid", coin:m.split("/")[0]}, {id:"cb", label:"Coinbase", pair:m.replace("/","-")}];
+  return [{id:"hl", label:"Hyperliquid " + (US_PROXY[m]||m) + " perp · proxy", coin: US_PROXY[m] || m, proxy:true}];
+}
+async function fetchBook(src){
+  if(src.id==="cb"){
+    const b = await jfetch("https://api.exchange.coinbase.com/products/" + src.pair + "/book?level=2");
+    return { bids:(b.bids||[]).map(x=>[num(x[0]), num(x[1])]), asks:(b.asks||[]).map(x=>[num(x[0]), num(x[1])]) };
+  }
+  const body = {type:"l2Book", coin: src.coin}; if(src.coin.startsWith("xyz:")) body.dex = "xyz";
+  const b = await hlPost(body);
+  const lv = (b && b.levels) || [[],[]];
+  return { bids:(lv[0]||[]).map(x=>[num(x.px), num(x.sz)]), asks:(lv[1]||[]).map(x=>[num(x.px), num(x.sz)]) };
+}
+function fmtSz(x){ if(x==null) return "—"; if(x>=1000) return x.toLocaleString("en-US",{maximumFractionDigits:0}); if(x>=1) return x.toFixed(3); return x.toFixed(5); }
+let bookSeq = 0;
+async function loadBook(){
+  const key = chartState.desk, m = chartState.market;
+  const srcs = bookSources(key, m);
+  if(!chartState.bookSrc || !srcs.find(s=>s.id===chartState.bookSrc)) chartState.bookSrc = srcs[0].id;
+  const src = srcs.find(s=>s.id===chartState.bookSrc);
+  const t = document.getElementById("bookTitle"); if(t) t.textContent = "Order book · " + marketLabel(key, m);
+  const tg = document.getElementById("bookSrc");
+  if(tg) tg.innerHTML = srcs.length > 1
+    ? '<span class="tgroup">' + srcs.map(s => '<button type="button" class="tbtn" data-src="' + s.id + '" aria-pressed="' + (s.id===src.id) + '">' + esc(s.label) + '</button>').join("") + '</span>'
+    : '<span class="badge ' + (src.proxy ? "b-desk" : "b-live") + '">' + esc(src.label) + '</span>';
+  const seq = ++bookSeq;
+  const body = document.getElementById("bookBody");
+  try{
+    const b = await fetchBook(src);
+    if(seq !== bookSeq) return;
+    const bids = b.bids.filter(x=>x[0]>0).sort((a,c)=>c[0]-a[0]).slice(0,12);
+    const asks = b.asks.filter(x=>x[0]>0).sort((a,c)=>a[0]-c[0]).slice(0,12);
+    if(!bids.length || !asks.length) throw new Error("empty");
+    let cb=0, ca=0;
+    const bidRows = bids.map(x=>{ cb += x[1]; return {p:x[0], s:x[1], c:cb}; });
+    const askRows = asks.map(x=>{ ca += x[1]; return {p:x[0], s:x[1], c:ca}; });
+    const maxc = Math.max(cb, ca, 1e-12);
+    const bb = bids[0][0], ba = asks[0][0], mid = (bb+ba)/2, spread = ba-bb;
+    const imb = (cb - ca) / (cb + ca) * 100;
+    const bidShare = cb/(cb+ca)*100;
+    const row = (r, cls) => '<div class="obrow ' + cls + '" style="--w:' + (r.c/maxc*100).toFixed(1) + '%"><span>' + px(r.p) + '</span><span>' + fmtSz(r.s) + '</span><span>' + fmtSz(r.c) + '</span></div>';
+    body.innerHTML = '<div class="obsum">'
+      + '<div class="obmini"><div class="l">Best bid</div><div class="v up">' + px(bb) + '</div></div>'
+      + '<div class="obmini"><div class="l">Best ask</div><div class="v down">' + px(ba) + '</div></div>'
+      + '<div class="obmini"><div class="l">Spread</div><div class="v">' + px(spread) + '</div><div class="s">' + (spread/mid*100).toFixed(3) + '%</div></div>'
+      + '<div class="obmini"><div class="l">Mid</div><div class="v">' + px(mid) + '</div></div></div>'
+      + '<div class="obhead"><span>Price</span><span>Size</span><span>Total</span></div>'
+      + '<div class="obrows">' + askRows.slice().reverse().map(r=>row(r,"ask")).join("") + '</div>'
+      + '<div class="obmid"><span>Mid ' + px(mid) + '</span><span class="muted">spread ' + px(spread) + '</span></div>'
+      + '<div class="obrows">' + bidRows.map(r=>row(r,"bid")).join("") + '</div>'
+      + '<div class="imb"><div class="l">Buy/sell imbalance (shown levels)</div><div class="imbbar" role="img" aria-label="Bid share ' + bidShare.toFixed(0) + '%"><span class="b" style="width:' + bidShare.toFixed(1) + '%"></span><span class="a" style="width:' + (100-bidShare).toFixed(1) + '%"></span></div>'
+      + '<div class="s"><span class="up">bids ' + bidShare.toFixed(0) + '%</span> · <span class="down">asks ' + (100-bidShare).toFixed(0) + '%</span> · imbalance <b class="' + cls(imb) + '">' + (imb>0?"+":"") + imb.toFixed(1) + '%</b> · ' + esc(ctS(Date.now())) + '</div></div>';
+  }catch(e){
+    if(seq !== bookSeq) return;
+    body.innerHTML = '<div class="empty">' + (src.proxy || key==="us" ? "No public order book for this market." : "Order book unavailable right now.") + '</div>';
+  }
+}
+function scheduleBook(){
+  if(chartState.bookTimer) clearInterval(chartState.bookTimer);
+  chartState.bookTimer = setInterval(()=>{ if(document.visibilityState === "visible" && state.snap) loadBook(); }, 4000);
+}
+document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState === "visible" && state.snap){ loadBook(); } });
+
+// ---------- risk dial ----------
+function dialSvg(frac, color){
+  const f = Math.max(0, Math.min(1, frac||0));
+  const R = 48, cx = 64, cy = 62;
+  const pt = a => [cx + R*Math.cos(a), cy + R*Math.sin(a)];
+  const start = Math.PI * 0.75, sweep = Math.PI * 1.5;
+  const arc = (a0, a1) => { const [x0,y0]=pt(a0), [x1,y1]=pt(a1); const large = (a1-a0) > Math.PI ? 1 : 0; return 'M' + x0.toFixed(2) + ',' + y0.toFixed(2) + ' A' + R + ',' + R + ' 0 ' + large + ' 1 ' + x1.toFixed(2) + ',' + y1.toFixed(2); };
+  const end = start + sweep * Math.max(f, 0.0001);
+  return '<svg viewBox="0 0 128 112" aria-hidden="true"><path d="' + arc(start, start+sweep) + '" fill="none" stroke="rgba(145,177,210,.16)" stroke-width="11" stroke-linecap="round"/>'
+    + (f > 0.005 ? '<path d="' + arc(start, end) + '" fill="none" stroke="' + color + '" stroke-width="11" stroke-linecap="round" style="filter:drop-shadow(0 0 6px ' + color + ')"/>' : '') + '</svg>';
+}
+function renderRisk(d){
+  const el = document.getElementById("risk-"+d.key); if(!el) return;
+  const r = d.risk || {};
+  const lim = r.drawdownLimitPct || 8;
+  const frac = (r.drawdownPct||0) / lim;
+  const color = frac >= 0.8 ? "#ff8190" : (frac >= 0.5 ? "#f4c779" : "#6ce5b5");
+  let figs = '';
+  figs += '<div><div class="l">Drawdown from peak</div><div class="v ' + (r.drawdownPct>0?"down":"") + '">' + (r.drawdownPct==null ? "—" : r.drawdownPct.toFixed(2) + "%") + '</div><div class="s">peak ' + money(r.peakEquity) + ' · ' + (d.key==="us" ? "halt at " + lim + "%" : lim + "% reference") + '</div></div>';
+  if(d.key==="us"){
+    const dl = r.dailyLossLimitPct || 3;
+    const dp = r.dailyPnlPct;
+    figs += '<div><div class="l">Today vs start of day</div><div class="v ' + cls(dp) + '">' + pct(dp) + '</div><div class="s">start of day ' + money(r.startOfDayEquity) + ' · daily loss limit ' + dl + '%</div></div>';
+    figs += '<div><div class="l">PDT day trades</div><div class="v">' + (r.dayTradesUsed==null ? "—" : r.dayTradesUsed) + ' / ' + (r.dayTradeLimit||3) + '</div><div class="s">rolling 5 business days</div></div>';
+  } else {
+    figs += '<div><div class="l">Open risk at stops</div><div class="v">' + money(r.openRiskUsd) + '</div><div class="s">limit ' + money(r.riskPerTradeUsd) + ' per trade (1% of equity)</div></div>';
+  }
+  figs += '<div><div class="l">Status</div><div class="v">' + (r.halted ? '<span class="down">HALTED</span>' : '<span class="up">Active</span>') + '</div><div class="s">paper only</div></div>';
+  el.innerHTML = '<div class="dial">' + dialSvg(frac, color) + '<div class="dv" style="color:' + color + '">' + Math.round(frac*100) + '%</div><div class="dl">of ' + lim + '% limit</div></div><div class="riskfigs">' + figs + '</div>';
+}
+
+// ---------- pipeline feed ----------
+const PIPE = {
+  IDEA_TO_GUARD:["idea","💡","Idea → GUARD"], GUARD_PASS:["pass","✓","GUARD pass"], GUARD_KILL:["kill","✕","GUARD kill"],
+  JUDGE_PASS:["pass","✓","JUDGE pass"], JUDGE_KILL:["kill","✕","JUDGE kill"], BANKER_TICKET:["banker","◆","BANKER ticket"],
+  BANKER_BLOCK:["banker","■","BANKER block"], SNIPER_PAPER_FILL:["fill","●","Paper fill"], PAPER_TP1:["tp","◎","Take profit 1"],
+  PAPER_TP2:["tp","◎","Take profit 2"], PAPER_TP3:["tp","◎","Take profit 3"], PAPER_STOP_OUT:["stop","▼","Stop-out"], PAPER_CLOSE:["tp","◉","Closed"],
+};
+function buildPipeline(){
+  const root = document.getElementById("pipeline");
+  root.innerHTML = '<div class="panel-head"><h3>Pipeline feed · latest events this run</h3></div><div class="pipecols">'
+    + state.snap.desks.map(d => '<div class="pipecol ' + (d.key==="us"?"us":"") + '"><div class="hmlabel"><span class="desk-mark" aria-hidden="true"></span>' + esc(d.label) + '</div><div class="pipelist" id="pipe-' + d.key + '"></div></div>').join("") + '</div>';
+}
+function renderPipeline(){
+  if(!state.snap) return;
+  for(const d of state.snap.desks){
+    const el = document.getElementById("pipe-"+d.key); if(!el) continue;
+    const evs = d.events || [];
+    el.innerHTML = evs.length ? evs.map(e=>{
+      const p = PIPE[e.type] || ["idea","•",e.type];
+      return '<div class="pipe"><div class="pico ' + p[0] + '" aria-hidden="true">' + p[1] + '</div><div><div class="ptop"><b>' + esc(p[2]) + '</b><span class="pm">' + esc(e.market) + (e.side ? " " + esc(e.side) : "") + '</span><span class="pt">' + esc(e.t) + ' CT</span></div>'
+        + (e.reason ? '<div class="preason">' + esc(e.reason) + '</div>' : '') + '</div></div>';
+    }).join("") : '<div class="empty">No pipeline events yet this run.</div>';
+  }
+}
+
+function buildPanels(){
+  if(state.panelsBuilt) return;
+  const desks = document.getElementById("desks");
+  const main = desks.parentElement;
+  main.classList.add("stack");
+  desks.classList.add("deskgrid");
+  const hm = document.createElement("section"); hm.className = "panel"; hm.id = "heatmap"; hm.setAttribute("aria-label","Market heatmap");
+  const row = document.createElement("div"); row.className = "chartrow";
+  row.innerHTML = '<section class="panel" id="candles" aria-label="Candlestick chart"><div class="panel-head"><h3 id="candleTitle">Candles</h3><div class="controls"><select class="pillsel" id="mkSel" aria-label="Chart market"></select>'
+    + '<span class="tgroup" id="tfGroup"><button type="button" class="tbtn" data-tf="5m" aria-pressed="false">5m</button><button type="button" class="tbtn" data-tf="15m" aria-pressed="true">15m</button><button type="button" class="tbtn" data-tf="1h" aria-pressed="false">1h</button></span></div></div>'
+    + '<div class="legend"><span><i style="background:#f4c779"></i>EMA20</span><span><i style="background:#bfa5ff"></i>EMA50</span><span><i style="background:#6ce5b5"></i>up candle</span><span><i style="background:#ff8190"></i>down candle</span><span>Paper entries, stops and targets from the snapshot</span></div>'
+    + '<div class="chartwrap"><div id="candleChart" style="position:absolute;inset:0" role="img" aria-label="Candlestick chart"></div><div class="chartmsg" id="chartMsg">Loading candles…</div></div><div class="chartnote" id="chartNote"></div></section>'
+    + '<section class="panel" id="book" aria-label="Live order book"><div class="panel-head"><h3 id="bookTitle">Order book</h3><div class="controls" id="bookSrc"></div></div><div id="bookBody"><div class="empty">Loading order book…</div></div><div class="obnote">Public market depth, refreshed every 4 s while this tab is visible.</div></section>';
+  const pipe = document.createElement("section"); pipe.className = "panel"; pipe.id = "pipeline"; pipe.setAttribute("aria-label","Pipeline feed");
+  main.insertBefore(hm, desks);
+  main.insertBefore(row, desks);
+  main.appendChild(pipe);
+  buildHeatmap(); buildPipeline(); fillSelector();
+  hm.addEventListener("click", e=>{ const b = e.target.closest(".tile"); if(b) selectMarket(b.dataset.desk, b.dataset.market, true); });
+  document.getElementById("mkSel").addEventListener("change", e=>{ const [k,m] = e.target.value.split("|"); selectMarket(k, m, false); });
+  document.getElementById("tfGroup").addEventListener("click", e=>{ const b = e.target.closest(".tbtn"); if(!b) return; chartState.tf = b.dataset.tf; for(const x of document.querySelectorAll("#tfGroup .tbtn")) x.setAttribute("aria-pressed", String(x===b)); loadCandles(true); });
+  document.getElementById("bookSrc").addEventListener("click", e=>{ const b = e.target.closest(".tbtn"); if(!b) return; chartState.bookSrc = b.dataset.src; loadBook(); });
+  // click a price-table market name selects it too
+  desks.addEventListener("click", e=>{ const td = e.target.closest("td.market"); if(!td || !td.closest("table.prices")) return; const sec = td.closest(".desk"); if(!sec) return; selectMarket(sec.id.replace("desk-",""), td.textContent.trim(), true); });
+  state.panelsBuilt = true;
+  loadCandles(true); loadBook(); scheduleBook();
+  chartState.candleTimer = setInterval(()=>{ if(document.visibilityState === "visible") loadCandles(false); }, 30000);
+}
+function renderPanels(){
+  if(!state.panelsBuilt) return;
+  renderHeatmap(); renderPipeline();
+  for(const d of state.snap.desks) renderRisk(d);
+  if(chartState.candles && chartState.rows) applyMarkers(chartState.rows);
 }
 
 function spark(desk, m){
@@ -388,9 +952,10 @@ function render(){
       const flashStyle=flashing ? ' style="animation-delay:-'+elapsed+'ms"' : "";
       const arrow=flashing ? '<svg class="tick" width="8" height="10" viewBox="0 0 8 10" aria-label="'+(flash.dir==="up"?"price up":"price down")+'" role="img"><path d="'+(flash.dir==="up"?"M4 9V1 M1 4L4 1L7 4":"M4 1V9 M1 6L4 9L7 6")+'" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>' : "";
       const srcTxt = p.live ? p.src : ("desk feed " + (p.deskMs ? ctS(p.deskMs) : ""));
-      return `<tr role="row"><td role="cell" class="market">${esc(m.market)}</td><td role="cell" class="price${fl}"${flashStyle}>${px(p.price)}${arrow}</td><td role="cell" class="change ${cls(ch)}">${pct(ch)}</td><td role="cell" class="src">${badge}<span class="src-name">${esc(srcTxt)}</span></td><td role="cell" class="age">${age(p.ageMs)}</td><td role="cell" class="trend">${spark(d, m.market)}</td></tr>`;
+      return `<tr role="row"><td role="cell" class="market" style="cursor:pointer" title="Open in chart">${esc(m.market)}</td><td role="cell" class="price${fl}"${flashStyle}>${px(p.price)}${arrow}</td><td role="cell" class="change ${cls(ch)}">${pct(ch)}</td><td role="cell" class="src">${badge}<span class="src-name">${esc(srcTxt)}</span></td><td role="cell" class="age">${age(p.ageMs)}</td><td role="cell" class="trend">${spark(d, m.market)}</td></tr>`;
     }).join("");
     document.getElementById("px-"+d.key).innerHTML = rows;
+    renderRefs(d, priceOf);
 
     const pos = s.positions.filter(p=>p.desk===d.key);
     let liveUnreal = 0;
@@ -439,6 +1004,7 @@ function render(){
 
     drawCurve(d, equity);
   }
+  renderPanels();
 }
 
 function drawCurve(d, liveEquity){

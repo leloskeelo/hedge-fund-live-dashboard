@@ -122,3 +122,129 @@ The artwork is darker than a readable dashboard can be, so its highlight colors 
 - Sparklines are decorative (`aria-hidden`); equity charts have an `aria-label`.
 - Clock does not announce every second to screen readers.
 - Mobile tables retain their content without requiring sideways scrolling.
+
+## Reference prices: Coinbase and Robinhood (added Dec 30, 2026)
+Added before building, per the standing rule that the spec comes first. Owner request: "Can you drop in coinbase and Robinhood data as well?"
+
+### Purpose and privacy
+- Show outside reference prices next to each desk's price, so a frozen or wrong desk feed is visible at a glance.
+- Market prices only. Nothing from any Coinbase or Robinhood account (balances, positions, orders, watchlists, account ids) is ever fetched for or shown on this public page.
+
+### Sources
+- **Coinbase (live in the browser):** public keyless ticker `https://api.exchange.coinbase.com/products/{BTC,ETH,SOL}-USD/ticker`, polled with the other live prices every 8 s. Price = last trade; quote time = ticker `time`.
+- **Robinhood (from the snapshot):** equity quotes for NVDA, TSLA, AAPL, MU, SPY, GLD, fetched read-only by the refresh routine and carried in `snapshot.references`. Price = whichever of the regular-hours last trade and the extended/overnight last trade is newer; quote time = that trade's timestamp.
+- Coinbase fallback: if the browser's Coinbase fetch fails, use Coinbase quotes stored in `snapshot.references` (if present) and label them "snapshot".
+
+### Comparisons
+- Difference = (desk price / reference price − 1) × 100, using the same desk price the Live prices table shows (live browser price, or desk-feed fallback).
+- Coinbase: BTC, ETH, SOL on the Hyperliquid desk; BTC/USD, ETH/USD, SOL/USD on the Alpaca/US desk.
+- Robinhood: NVDA, TSLA, AAPL, MU, SPY, GLD on the Alpaca/US desk; xyz:NVDA, xyz:TSLA, xyz:AAPL, xyz:MU on the Hyperliquid desk (same underlying share).
+- xyz:SP500 vs SPY and xyz:GOLD vs GLD are different instruments on different scales (index level vs ETF share; gold ounce vs ETF share). Their cards show both prices and the reference quote age, but no percentage and a muted "different scale" note. No percentage is invented.
+
+### Placement and layout
+- New section **"Reference check · Coinbase & Robinhood"** inside each desk panel, directly below the Live prices table and above Open positions. The Live prices table keeps its six columns.
+- Section heading uses the same style and curved accent divider as the other headings.
+- Under the heading, one muted summary line: "N in line · N off by >0.5% · N not checked", plus "Coinbase live HH:MM:SS CT" (or "Coinbase from snapshot" / "Coinbase unavailable").
+- Below that, a grid of rounded reference cards:
+  - Desktop (two desk columns, each ~740px wide): 3 cards per row.
+  - Tablet: 3 cards per row.
+  - Mobile (≤760px): 2 cards per row; 1 card per row below 400px.
+- Each card, top to bottom:
+  1. Desk market name (semibold) on the left; source pill on the right: "Coinbase · live" (green), "Coinbase · snapshot" (amber), "Robinhood · snapshot" (amber).
+  2. Reference price, large monospace, prefixed by a small muted label "ref".
+  3. "Desk" price and the signed difference, e.g. "Desk 48,931.50 · +0.03%".
+  4. Reference quote age, e.g. "quote 6s old", and for snapshot quotes the quote time in CT.
+  5. Status pill (see states).
+
+### Card style
+- Background panel2 with a soft radial tint in the desk accent at the top right; 1px line border at low opacity; radius 22px 18px 22px 18px (asymmetric, no square corners). Padding 12px 14px. Gap 8px.
+- Status pills are full pills, same badge style as the price table.
+- No hard rules; cards are separated by gaps only.
+
+### States
+| State | When | Look |
+|---|---|---|
+| In line | abs(diff) ≤ 0.5% and reference quote fresh | green pill "in line", difference in normal text |
+| Off | abs(diff) > 0.5% and reference quote fresh | red pill "off >0.5%", card border tinted red (rgba(255,129,144,.45)), soft red glow, difference in red |
+| Older quote | reference quote older than 15 min (e.g. stocks after hours, or an old snapshot) | amber pill "older quote"; difference shown muted; never flagged red, because the two prices are from different times |
+| Different scale | xyz:SP500 / xyz:GOLD | muted pill "different scale"; no percentage |
+| No reference | Coinbase unavailable and no snapshot fallback, or Robinhood quote missing from snapshot | muted pill "no reference"; prices "—" |
+| Desk price missing | desk has no price for the market | muted pill "no desk price" |
+
+### Footer
+- Add one sentence: "Reference check compares each desk's price with Coinbase (live in your browser, every 8 s) and Robinhood (from the desk snapshot, with its quote time). Differences over 0.5% are flagged unless the reference quote is older than 15 minutes."
+
+### Unchanged
+Palette, typography, organic-shape rule, price table, positions, equity chart, trades, pipeline chips, motion and accessibility rules all stay as specified above.
+
+
+## Trading-desk panels (added Dec 30, 2026, before building)
+Owner-approved additions, inspired by a multi-monitor trading-desk layout. All hard rules above still apply: artwork palette, no 90-degree angles anywhere, smooth curves, no hard rules, high contrast, no sideways scrolling on mobile. Public market data and paper numbers only; no account data, ids, ticket ids or paths.
+
+### Page grid
+- **Desktop (≥1200px):**
+  1. Header (unchanged).
+  2. **Market heatmap**: full-width glass panel.
+  3. **Chart row**: Candlestick chart (about 2/3 width) beside Live order book (about 1/3 width), top-aligned, 20px gap.
+  4. The two desk panels side by side (unchanged content, plus Reference check and Risk dial).
+  5. **Pipeline feed**: full-width glass panel with two desk columns.
+- **Tablet (761–1199px):** everything stacks in one column in the same order; chart row stacks chart then book.
+- **Mobile (≤760px):** one column, same order; heatmap tiles 3 per row; pipeline feed stacks Hyperliquid then US.
+- New full-width panels use the same smoked-glass style, asymmetric radius 28px 24px 28px 24px, and the desk-panel shadow. Section headings use the existing curved accent divider.
+
+### 1. Market heatmap
+- Heading "Market heatmap · 1h change". Subtitle: "Tile color = live 1h change, tile size = 1h USD volume. Tap a tile to open it in the chart."
+- Two groups side by side on desktop (Hyperliquid left, Alpaca/US right), stacked on mobile, each with a small desk label and accent mark.
+- 9 rounded tiles per group (radius 20px 16px 20px 16px). Tiles are laid out as a wrapping flex grid; tile flex-basis scales with the square root of 1h USD volume, clamped between 84px and 220px wide on desktop (mobile: 3 per row, size shown by a small volume label instead, so tiles stay readable).
+- Each tile: market name (semibold), live price, signed 1h change, and compact 1h volume (e.g. "$178.7M").
+- Color: green for gains, red for losses, intensity grows with |1h change| and saturates at 2%. Flat (0 or missing) = neutral panel2. Text stays ivory on all intensities (tint capped at 55% opacity).
+- 1h change: same live value the price table uses (live price vs 1h reference), falling back to the snapshot 1h change.
+- Volume: snapshot field `vol1hUsd` per market (desk feed's last pull). If missing, tile uses the minimum size.
+- Selected tile: 2px accent ring (desk accent) with soft glow.
+- Tiles are buttons (keyboard focusable).
+
+### 2. Candlestick chart
+- Heading "Candles · <desk> <market>". Controls on the right: market selector (rounded pill select listing all 18 markets grouped by desk), and a pill toggle group 5m / 15m / 1h (15m default). Selected toggle filled with desk accent at low opacity.
+- Chart library: TradingView lightweight-charts v4 from jsDelivr CDN. Container rounded 22px, dark transparent background, no chart border; grid lines very faint and dashed-soft; crosshair labels rounded by the library.
+- Candles: library default bodies, up #6ce5b5, down #ff8190, wicks same colors.
+- Overlays: EMA20 (amber #f4c779, 1.5px) and EMA50 (violet #bfa5ff, 1.5px). Small legend chips under the controls.
+- Volume histogram in a lower pane area (bottom 18%), green/red at 35% opacity.
+- About 160 candles loaded; refresh every 30 s and on selection change.
+- Sources: Hyperliquid desk markets from Hyperliquid `candleSnapshot` (xyz dex coins included). Alpaca/US crypto from Coinbase public candles (CORS `*`), falling back to Hyperliquid candles for the same coin. Alpaca/US stocks/ETFs from Hyperliquid xyz perp candles of the matching underlying, labeled "Hyperliquid xyz perp (proxy)" because the free stock sources do not send browser CORS; SPY and GLD use xyz:SP500 and xyz:GOLD and carry a "different scale" note.
+- Paper markers from the snapshot:
+  - Open position on that desk+market: horizontal price lines for entry (desk accent, dashed), stop (red, dashed), TP1/TP2/TP3 (green, dotted), each with a rounded label.
+  - This run's fills, take-profits, stops and closes on that market: arrow/circle markers at the event time ("Entry L", "TP1", "Stop", "Exit").
+- Time axis labels in Central Time.
+- States: loading ("Loading candles…"), error ("Candles unavailable right now.").
+
+### 3. Live order book
+- Sits beside the candle chart and follows the chart's selected market.
+- Heading "Order book · <market>". Source pill and, when both exist (crypto), a pill toggle Hyperliquid / Coinbase.
+- Summary row of three rounded mini-cards: Best bid, Best ask, Spread (absolute and %), plus Mid.
+- 12 ask levels (top, highest ask first) then a rounded mid/spread band, then 12 bid levels. Each row: price, size, cumulative size, with a rounded depth bar behind it (asks red tint growing from the right, bids green tint growing from the left), width proportional to cumulative size.
+- Imbalance: "Buy/sell imbalance" with a rounded pill bar split green (bid share) / red (ask share) over the shown levels, and signed % (bid − ask) / (bid + ask).
+- Poll every 4 s, only for the selected market, only while the tab is visible (Page Visibility API); refresh immediately when the tab becomes visible again.
+- Sources: Hyperliquid `l2Book` for all Hyperliquid markets and as proxy for US stocks; Coinbase `/products/<pair>/book?level=2` for crypto.
+- US desk stocks/ETFs: show the matching Hyperliquid xyz perp book labeled "Hyperliquid xyz perp · proxy" (SPY→xyz:SP500, GLD→xyz:GOLD with "different scale"). If that fails, rounded empty state "No public order book for this market."
+- Footer note in panel: "Public market depth, refreshed every 4 s while this tab is visible."
+
+### 4. Risk dial (inside each desk)
+- Placement: inside each desk panel, directly under the secondary KPI row (realized balance / desk feed) and above Live prices.
+- Layout: rounded inner card (22px), dial on the left (about 120px), figures on the right.
+- Dial: circular gauge drawn as SVG arc with rounded caps, 270° sweep starting bottom-left, track in line color, value arc green below 50% of limit, amber 50–80%, red above 80%. Center text: percentage used of the limit.
+- **Hyperliquid desk:** drawdown from peak equity this run vs a 8% reference; open risk in $ (sum of open positions' risk at stop) vs 1% of equity per trade, shown as "$x open risk · limit $y per trade (1%)"; halted flag if present.
+- **Alpaca/US desk (Run 3):** drawdown from peak equity vs the 8% halt; daily loss vs start-of-day equity against the 3% daily limit; PDT day trades used x/3 (rolling 5 business days); halted flag.
+- Snapshot fields added per desk under `risk`: peakEquity, drawdownPct, startOfDayEquity, dailyPnlPct, dayTradesUsed, dayTradeLimit, openRiskUsd, riskPerTradeUsd, halted. No ids.
+
+### 5. Pipeline feed
+- Full-width panel below the desks. Heading "Pipeline feed · latest events this run".
+- Two columns on desktop (Hyperliquid, Alpaca/US), stacked on mobile. Up to 25 events per desk, newest first, current run only.
+- Events: idea to GUARD, GUARD pass/kill, JUDGE pass/kill, BANKER ticket, BANKER block, paper fill, TP1–TP3, stop-out, close.
+- Each event is a rounded card (18px 16px 18px 16px) with a round icon bubble (accent-tinted by type), event label, market and side, time CT, and one-line reason (clamped to 2 lines).
+- Icon colors: idea teal, pass green, kill red, BANKER violet, fill amber, TP green, stop red.
+- Reasons: GUARD details (E, p), JUDGE one-line verdict from the ledger, BANKER notes; ticket ids removed from all text.
+- Empty state: "No pipeline events yet this run."
+- Snapshot field per desk: `events` list of {ms, t, type, market, side, reason}.
+
+### Reference check
+As specified in "Reference prices: Coinbase and Robinhood" above.
