@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Personal Hedge Fund — Live Paper Desks</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+  :root{--bg:#0b0f17;--panel:#121826;--panel2:#182033;--line:#243049;--txt:#e6ebf5;--mut:#8b97ad;--grn:#22c58b;--red:#f0566b;--amb:#f5b942;--acc:#5aa2ff;--paper:#ffcf4d}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  header{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;background:linear-gradient(180deg,#101726,#0b0f17)}
+  h1{font-size:19px;margin:0;font-weight:650}
+  .paper{display:inline-block;background:var(--paper);color:#1a1400;font-weight:800;letter-spacing:.12em;padding:5px 12px;border-radius:6px;font-size:15px;box-shadow:0 0 0 2px rgba(255,207,77,.25)}
+  .meta{color:var(--mut);font-size:12.5px;display:flex;flex-wrap:wrap;gap:4px 16px}
+  .meta b{color:var(--txt);font-weight:600}
+  main{padding:16px 18px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:980px){main{grid-template-columns:1fr;padding:12px}}
+  .desk{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+  .desk h2{margin:0;font-size:17px}
+  .sub{color:var(--mut);font-size:12.5px;margin-top:2px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+  @media (max-width:520px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:var(--panel2);border-radius:8px;padding:8px 10px}
+  .kpi .l{color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em}
+  .kpi .v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+  .kpi .s{font-size:12px;color:var(--mut)}
+  h3{font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);margin:16px 0 6px;font-weight:600}
+  .tw{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  th,td{padding:5px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;font-size:13px}
+  th{color:var(--mut);font-weight:500;font-size:11.5px;text-align:right}
+  th:first-child,td:first-child{text-align:left}
+  td.src{color:var(--mut);font-size:12px}
+  .up{color:var(--grn)} .down{color:var(--red)}
+  .badge{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;font-weight:600}
+  .b-live{background:rgba(34,197,139,.16);color:var(--grn)}
+  .b-desk{background:rgba(245,185,66,.16);color:var(--amb)}
+  .b-stale{background:rgba(240,86,107,.16);color:var(--red)}
+  .b-closed{background:rgba(139,151,173,.18);color:var(--mut)}
+  .flash-up{animation:fu 1s} .flash-down{animation:fd 1s}
+  @keyframes fu{from{background:rgba(34,197,139,.35)}to{background:transparent}}
+  @keyframes fd{from{background:rgba(240,86,107,.35)}to{background:transparent}}
+  .chartbox{position:relative;height:190px}
+  .empty{color:var(--mut);font-size:13px;padding:6px 0}
+  .counts{display:flex;flex-wrap:wrap;gap:6px}
+  .pill{background:var(--panel2);border-radius:8px;padding:4px 9px;font-size:12.5px}
+  .pill b{font-variant-numeric:tabular-nums}
+  footer{padding:10px 18px 22px;color:var(--mut);font-size:12px}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
+  canvas.spark{width:84px;height:22px;vertical-align:middle}
+</style>
+</head>
+<body>
+<header>
+  <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+    <span class="paper">PAPER ONLY</span>
+    <h1>Personal Hedge Fund — Live Paper Desks</h1>
+  </div>
+  <div class="meta">
+    <span>Last desk snapshot: <b id="snapTime">loading…</b> <span id="snapAge"></span></span>
+    <span>Live prices: <b id="liveTime">connecting…</b></span>
+    <span>No real orders. Prices refresh in your browser every 8 s.</span>
+  </div>
+</header>
+<main id="desks"><div class="empty">Loading desk snapshot…</div></main>
+<footer>
+  <div><span class="dot" style="background:var(--grn)"></span>Live = price fetched by your browser straight from the public market API.
+  <span class="dot" style="background:var(--amb);margin-left:10px"></span>From desk feed = the desk's last recorded price, with its time.
+  <span class="dot" style="background:var(--red);margin-left:10px"></span>Stale = no fresh price.</div>
+  <div>Desk balances, positions, trades and idea counts come from the desk snapshot, which is updated on a schedule (morning recap and overnight checks). Open-position profit/loss is recomputed from live prices. All times are Central Time (CT). Simulated paper results, not investment advice.</div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+const POLL_MS = 8000, SNAP_MS = 60000, SLOW_MS = 60000;
+const HL = "https://api.hyperliquid.xyz/info";
+const ALPACA_Q = "https://data.alpaca.markets/v1beta3/crypto/us/latest/quotes?symbols=BTC/USD,ETH/USD,SOL/USD";
+const CNBC_Q = "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=NVDA|TSLA|AAPL|MU|SPY|GLD&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json";
+const state = { snap:null, live:{}, prev:{}, ref1h:{}, charts:{}, built:false, lastLiveOk:null, errs:{} };
+
+const ctFmt = new Intl.DateTimeFormat("en-US",{timeZone:"America/Chicago",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",second:"2-digit"});
+const ctShort = new Intl.DateTimeFormat("en-US",{timeZone:"America/Chicago",hour:"numeric",minute:"2-digit",second:"2-digit"});
+function ct(ms){ return ms ? ctFmt.format(new Date(ms)) + " CT" : "—"; }
+function ctS(ms){ return ms ? ctShort.format(new Date(ms)) + " CT" : "—"; }
+function money(x, d=2){ return (x==null||isNaN(x)) ? "—" : (x<0?"-":"") + "$" + Math.abs(x).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d}); }
+function signed(x){ return (x==null||isNaN(x)) ? "—" : (x>0?"+":"") + money(x).replace("-","-"); }
+function px(x){ if(x==null||isNaN(x)) return "—"; const a=Math.abs(x); const d = a>=100?2:(a>=1?4:6); return x.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d}); }
+function pct(x){ return (x==null||isNaN(x)) ? "—" : (x>0?"+":"") + x.toFixed(2) + "%"; }
+function cls(x){ return x>0?"up":(x<0?"down":""); }
+function age(ms){ if(ms==null) return "—"; const s=Math.max(0,Math.round(ms/1000)); if(s<90) return s+"s"; const m=Math.round(s/60); if(m<90) return m+"m"; return (m/60).toFixed(1)+"h"; }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function num(x){ if(x==null) return null; const v=parseFloat(String(x).replace(/,/g,"")); return isNaN(v)?null:v; }
+
+async function jfetch(url, opts){
+  const ctl = new AbortController(); const t = setTimeout(()=>ctl.abort(), 9000);
+  try{ const r = await fetch(url, Object.assign({cache:"no-store", signal:ctl.signal}, opts||{})); if(!r.ok) throw new Error("HTTP "+r.status); return await r.json(); }
+  finally{ clearTimeout(t); }
+}
+function hlPost(body){ return jfetch(HL, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)}); }
+
+// ---------- live prices ----------
+async function pollLive(){
+  const now = Date.now();
+  const jobs = [
+    hlPost({type:"allMids"}).then(d=>{ for(const s of ["BTC","ETH","SOL"]) if(d[s]!=null) setLive("hl", s, num(d[s]), now, now, "Hyperliquid API"); }).catch(e=>{ state.errs.hl = e.message; }),
+    hlPost({type:"allMids", dex:"xyz"}).then(d=>{ for(const s of ["xyz:NVDA","xyz:TSLA","xyz:AAPL","xyz:MU","xyz:SP500","xyz:GOLD"]) if(d[s]!=null) setLive("hl", s, num(d[s]), now, now, "Hyperliquid API"); }).catch(e=>{ state.errs.hl = e.message; }),
+    jfetch(ALPACA_Q).then(d=>{ const q=d.quotes||{}; for(const s of ["BTC/USD","ETH/USD","SOL/USD"]){ const x=q[s]; if(x && x.bp>0 && x.ap>0){ setLive("us", s, (x.bp+x.ap)/2, Date.parse(x.t)||now, now, "Alpaca crypto"); } } }).catch(e=>{ state.errs.alp = e.message; }),
+    jfetch(CNBC_Q).then(d=>{ const arr=(((d||{}).FormattedQuoteResult||{}).FormattedQuote)||[]; for(const q of arr){ let last=num(q.last), t=Date.parse(q.last_time); const ext=q.ExtendedMktQuote||{}; if(q.curmktstatus && q.curmktstatus!=="REG_MKT" && num(ext.last)){ last=num(ext.last); t=Date.parse(ext.last_time)||t; } if(last){ setLive("us", q.symbol, last, t||now, now, "CNBC quote", q.curmktstatus); } } }).catch(e=>{ state.errs.cnbc = e.message; }),
+  ];
+  await Promise.allSettled(jobs);
+  render();
+}
+function setLive(desk, m, price, quoteMs, fetchMs, source, status){
+  if(price==null || !(price>0)) return;
+  const k = desk+"|"+m;
+  const old = state.live[k];
+  state.prev[k] = old ? old.price : null;
+  state.live[k] = { price, quoteMs, fetchMs, source, status };
+  state.lastLiveOk = fetchMs;
+}
+
+// ---------- 1h reference prices (for 1h change) ----------
+async function poll1h(){
+  const now = Date.now(), target = now - 3600e3;
+  const hlMk = ["BTC","ETH","SOL","xyz:NVDA","xyz:TSLA","xyz:AAPL","xyz:MU","xyz:SP500","xyz:GOLD"];
+  const jobs = hlMk.map(s => hlPost({type:"candleSnapshot", req:{coin:s, interval:"5m", startTime: now-80*60e3, endTime: now}}).then(c=>{
+      const v = nearest(c.map(b=>({t:b.t, c:num(b.c)})), target); if(v) state.ref1h["hl|"+s] = v; }).catch(()=>{}));
+  const st = new Date(now-80*60e3).toISOString();
+  jobs.push(jfetch("https://data.alpaca.markets/v1beta3/crypto/us/bars?symbols=BTC/USD,ETH/USD,SOL/USD&timeframe=5Min&start="+encodeURIComponent(st)+"&limit=100").then(d=>{
+      const b=d.bars||{}; for(const s of Object.keys(b)){ const v=nearest(b[s].map(x=>({t:Date.parse(x.t), c:x.c})), target); if(v) state.ref1h["us|"+s]=v; } }).catch(()=>{}));
+  for(const s of ["NVDA","TSLA","AAPL","MU","SPY","GLD"]){
+    jobs.push(jfetch("https://ts-api.cnbc.com/harmony/app/charts/1D.json?symbol="+s).then(d=>{
+      const bars=(((d||{}).barData||{}).priceBars)||[]; const v=nearest(bars.map(x=>({t:x.tradeTimeinMills, c:num(x.close)})), target); if(v) state.ref1h["us|"+s]=v; }).catch(()=>{}));
+  }
+  await Promise.allSettled(jobs);
+  render();
+}
+function nearest(arr, target){
+  let best=null; for(const a of arr){ if(a.c==null||!a.t) continue; if(best==null || Math.abs(a.t-target) < Math.abs(best.t-target)) best=a; }
+  if(!best || Math.abs(best.t-target) > 25*60e3) return null;
+  return best.c;
+}
+
+// ---------- snapshot ----------
+async function loadSnap(){
+  try{
+    const d = await jfetch("data/snapshot.json?t="+Date.now());
+    state.snap = d;
+    if(!state.built) build();
+    render();
+  }catch(e){
+    if(!state.snap) document.getElementById("desks").innerHTML = '<div class="empty">Could not load the desk snapshot ('+esc(e.message)+'). Live prices still update.</div>';
+  }
+}
+
+function deskPrice(desk, m){
+  // returns {price, live:boolean, src, ageMs, status}
+  const now = Date.now();
+  const k = desk.key+"|"+m.market;
+  const L = state.live[k];
+  const stock = desk.key==="us" && !m.market.endsWith("/USD");
+  if(L && now - L.fetchMs < 60000){
+    const a = now - L.quoteMs;
+    // stocks: outside regular hours the last trade can be old; still a real quote
+    const closed = stock && L.status && L.status !== "REG_MKT";
+    const stale = !closed && a > (stock ? 5*60e3 : 2*60e3);
+    return { price:L.price, live:true, src:L.source, ageMs:a, stale, closed, status:L.status };
+  }
+  const t = m.quoteMs || desk.feed.lastPullMs;
+  return { price:m.mid, live:false, src:"from desk feed", ageMs: t ? now - t : null, stale: t ? (now - t > 5*60e3) : true, closed:false, deskMs:t };
+}
+
+function build(){
+  const root = document.getElementById("desks");
+  root.innerHTML = state.snap.desks.map(d => `
+  <section class="desk" id="desk-${d.key}">
+    <h2>${esc(d.label)}</h2>
+    <div class="sub">${esc(d.run)} · ${esc(d.style)} · started ${esc(d.runStartCt)} · ends ${esc(d.runEndCt)}${d.halted ? ' · <span class="down">HALTED</span>' : ""}</div>
+    <div class="kpis" id="kpi-${d.key}"></div>
+    <h3>Live prices</h3>
+    <div class="tw"><table><thead><tr><th>Market</th><th>Price</th><th>1h change</th><th>Source</th><th>Age</th><th>Trend</th></tr></thead><tbody id="px-${d.key}"></tbody></table></div>
+    <h3>Open positions</h3>
+    <div class="tw" id="pos-${d.key}"></div>
+    <h3>Equity curve (realized balance, this run)</h3>
+    <div class="chartbox"><canvas id="eq-${d.key}"></canvas></div>
+    <h3>Recent closed trades</h3>
+    <div class="tw" id="tr-${d.key}"></div>
+    <h3>Idea pipeline &amp; feed health (this run)</h3>
+    <div class="counts" id="cnt-${d.key}"></div>
+  </section>`).join("");
+  state.built = true;
+}
+
+function spark(desk, m){
+  const h = (state.snap.priceHistory||{})[desk.key];
+  if(!h) return "";
+  const arr = (h.px[m]||[]).filter(v=>v!=null);
+  const L = state.live[desk.key+"|"+m];
+  if(L) arr.push(L.price);
+  if(arr.length < 2) return "";
+  const w=84, ht=22, mn=Math.min(...arr), mx=Math.max(...arr), rg=(mx-mn)||1;
+  const pts = arr.map((v,i)=> (i/(arr.length-1)*w).toFixed(1)+","+(ht-2-(v-mn)/rg*(ht-4)).toFixed(1)).join(" ");
+  const col = arr[arr.length-1] >= arr[0] ? "#22c58b" : "#f0566b";
+  return `<svg class="spark" viewBox="0 0 ${w} ${ht}" preserveAspectRatio="none"><polyline fill="none" stroke="${col}" stroke-width="1.4" points="${pts}"/></svg>`;
+}
+
+function render(){
+  const s = state.snap; if(!s || !state.built) return;
+  const now = Date.now();
+  document.getElementById("snapTime").textContent = ct(s.generatedMs);
+  document.getElementById("snapAge").textContent = "(" + age(now - s.generatedMs) + " ago)";
+  document.getElementById("liveTime").textContent = state.lastLiveOk ? ctS(state.lastLiveOk) : "unavailable";
+
+  for(const d of s.desks){
+    const priceOf = {};
+    // prices table
+    const rows = d.markets.map(m=>{
+      const p = deskPrice(d, m);
+      priceOf[m.market] = p;
+      const k = d.key+"|"+m.market;
+      const ref = state.ref1h[k];
+      let ch = null;
+      if(p.price && ref) ch = (p.price/ref - 1)*100; else ch = m.chg1hPct;
+      let badge;
+      if(!p.live) badge = `<span class="badge ${p.stale?"b-stale":"b-desk"}">from desk feed</span>`;
+      else if(p.closed) badge = '<span class="badge b-closed">live · mkt ' + esc(String(p.status||"").toLowerCase().replace("_"," ")) + '</span>';
+      else if(p.stale) badge = '<span class="badge b-stale">stale</span>';
+      else badge = '<span class="badge b-live">live</span>';
+      const prev = state.prev[k];
+      const fl = (p.live && prev!=null && p.price!==prev) ? (p.price>prev ? " flash-up" : " flash-down") : "";
+      const srcTxt = p.live ? p.src : ("desk feed " + (p.deskMs ? ctS(p.deskMs) : ""));
+      return `<tr><td>${esc(m.market)}</td><td class="${fl}">${px(p.price)}</td><td class="${cls(ch)}">${pct(ch)}</td><td class="src">${badge} ${esc(srcTxt)}</td><td>${age(p.ageMs)}</td><td>${spark(d, m.market)}</td></tr>`;
+    }).join("");
+    document.getElementById("px-"+d.key).innerHTML = rows;
+
+    // positions with live uPnL
+    const pos = s.positions.filter(p=>p.desk===d.key);
+    let liveUnreal = 0;
+    const posRows = pos.map(p=>{
+      const pp = priceOf[p.market];
+      const mark = pp && pp.price ? pp.price : p.mark;
+      const sgn = p.side==="LONG" ? 1 : -1;
+      const u = (mark - p.entry) * p.qty * sgn;
+      liveUnreal += u;
+      const upct = p.entry ? (mark/p.entry - 1)*100*sgn : null;
+      return `<tr><td>${esc(p.market)}</td><td>${esc(p.side)}</td><td>${px(p.entry)}</td><td>${px(p.stop)}</td><td>${px(mark)}${pp && !pp.live ? ' <span class="badge b-desk">desk</span>' : ""}</td><td class="${cls(u)}">${signed(u)}</td><td class="${cls(upct)}">${pct(upct)}</td><td>${esc(p.openedCt)}</td></tr>`;
+    }).join("");
+    document.getElementById("pos-"+d.key).innerHTML = pos.length
+      ? `<table><thead><tr><th>Market</th><th>Side</th><th>Entry</th><th>Stop</th><th>Mark</th><th>uPnL</th><th>Move</th><th>Opened</th></tr></thead><tbody>${posRows}</tbody></table>`
+      : '<div class="empty">No open positions.</div>';
+
+    const equity = d.balance + liveUnreal;
+    const pnl = equity - d.start;
+    const pnlPct = d.start ? pnl/d.start*100 : null;
+    const f = d.feed||{};
+    const feedAge = f.lastPullMs ? now - f.lastPullMs : null;
+    document.getElementById("kpi-"+d.key).innerHTML = `
+      <div class="kpi"><div class="l">Equity</div><div class="v">${money(equity)}</div><div class="s">start ${money(d.start,0)}</div></div>
+      <div class="kpi"><div class="l">Profit / loss</div><div class="v ${cls(pnl)}">${signed(pnl)}</div><div class="s ${cls(pnlPct)}">${pct(pnlPct)}</div></div>
+      <div class="kpi"><div class="l">Balance (realized)</div><div class="v">${money(d.balance)}</div><div class="s">open uPnL <span class="${cls(liveUnreal)}">${signed(liveUnreal)}</span></div></div>
+      <div class="kpi"><div class="l">Desk feed</div><div class="v" style="font-size:16px">${feedAge!=null && feedAge<3*60e3 ? '<span class="up">running</span>' : '<span class="down">gap '+age(feedAge)+'</span>'}</div><div class="s">last pull ${f.lastPullCt ? esc(f.lastPullCt.slice(11)) : "—"}</div></div>`;
+
+    // trades
+    const tr = s.trades.filter(t=>t.desk===d.key);
+    document.getElementById("tr-"+d.key).innerHTML = tr.length
+      ? `<table><thead><tr><th>Closed</th><th>Market</th><th>Side</th><th>Entry</th><th>Exit</th><th>P&amp;L</th></tr></thead><tbody>` + tr.map(t=>`<tr><td>${esc(t.closedCt)}</td><td>${esc(t.market)}</td><td>${esc(t.side)}</td><td>${px(t.entry)}</td><td>${esc(t.exit)}</td><td class="${cls(t.pnl)}">${signed(t.pnl)}</td></tr>`).join("") + "</tbody></table>"
+      : '<div class="empty">No closed trades yet this run.</div>';
+
+    // counts
+    document.getElementById("cnt-"+d.key).innerHTML = [
+      ["Ideas sent to GUARD", d.ideas], ["GUARD kills", d.guardKills], ["JUDGE kills", d.judgeKills], ["BANKER blocks", d.bankerBlocks],
+      ["Paper fills", d.fills], ["Closed trades", d.closedTrades], ["Wins / losses", d.wins + " / " + d.losses],
+      ["Feed frozen (this run)", f.frozenPctThisRun==null ? "—" : f.frozenPctThisRun + "%"],
+      ["Feed frozen (24h)", f.frozenPct24h==null ? "—" : f.frozenPct24h + "%"],
+    ].map(([l,v])=>`<span class="pill">${l}: <b>${v==null?"—":v}</b></span>`).join("");
+
+    drawCurve(d, equity);
+  }
+}
+
+function drawCurve(d, liveEquity){
+  const c = d.equityCurve || [];
+  const labels = c.map(p=>p.t);
+  const data = c.map(p=>p.bal);
+  if(data.length){ labels.push("now"); data.push(Math.round(liveEquity*100)/100); }
+  const col = d.key==="hl" ? "#5aa2ff" : "#c792ea";
+  if(state.charts[d.key]){
+    const ch = state.charts[d.key];
+    ch.data.labels = labels; ch.data.datasets[0].data = data;
+    ch.data.datasets[1].data = labels.map(()=>d.start);
+    ch.update("none"); return;
+  }
+  if(typeof Chart === "undefined") return;
+  state.charts[d.key] = new Chart(document.getElementById("eq-"+d.key), {
+    type:"line",
+    data:{ labels, datasets:[
+      { label:"Equity", data, borderColor:col, backgroundColor:col+"22", stepped:true, fill:true, pointRadius:0, borderWidth:2 },
+      { label:"Start", data:labels.map(()=>d.start), borderColor:"#8b97ad", borderDash:[4,4], pointRadius:0, borderWidth:1 }
+    ]},
+    options:{ responsive:true, maintainAspectRatio:false, animation:false,
+      plugins:{ legend:{ labels:{ color:"#8b97ad", boxWidth:12 } }, tooltip:{ callbacks:{ label: c => c.dataset.label + ": " + money(c.parsed.y) } } },
+      scales:{ x:{ ticks:{ color:"#8b97ad", maxTicksLimit:6, maxRotation:0 }, grid:{ color:"#1c2538" } }, y:{ ticks:{ color:"#8b97ad", callback:v=>"$"+v }, grid:{ color:"#1c2538" } } } }
+  });
+}
+
+loadSnap(); pollLive(); poll1h();
+setInterval(pollLive, POLL_MS);
+setInterval(poll1h, SLOW_MS);
+setInterval(loadSnap, SNAP_MS);
+setInterval(()=>{ if(state.snap) render(); }, 15000); // refresh ages
+})();
+</script>
+</body>
+</html>
