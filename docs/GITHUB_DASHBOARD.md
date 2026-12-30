@@ -100,3 +100,19 @@ re-run the "Deploy dashboard to GitHub Pages" workflow.)
 - A desk whose newest price pull is more than 10 minutes older than the snapshot itself gets a red "feed stale at snapshot" badge.
 - If a live browser price source has been failing for more than 60 seconds, the header shows an amber "live prices paused" pill.
 - The page re-evaluates freshness every 30 seconds.
+
+## Going live (TikTok LIVE stream mode)
+Stream page: https://leloskeelo.github.io/hedge-fund-live-dashboard/live.html (also linked quietly from the dashboard footer).
+It is a self-running 9:16 vertical view of the two paper desks: combined equity, then six scenes that change about every 12 seconds (Desks, Open trades, What's moving, How it works, Scoreboard, Chart), plus banners when a paper trade opens, hits a target or stops out. Key content stays out of TikTok's top, right and bottom overlays. Paper only; it reads the same snapshot and public prices as the dashboard.
+
+Options:
+- **Computer (recommended):** install TikTok LIVE Studio, set the canvas to a vertical 1080 x 1920 layout, add a Window capture or browser/web source showing https://leloskeelo.github.io/hedge-fund-live-dashboard/live.html , and size it to fill the vertical canvas. Then go live from LIVE Studio. (Going live from a computer needs TikTok LIVE access on the account.)
+- **Phone:** open the link in the phone browser, keep the phone upright, and use TikTok's screen share / mobile gaming LIVE to broadcast the screen. The page scales to fit and letterboxes top and bottom on tall phones.
+
+Useful links:
+- live.html?guides=1 shows the TikTok safe zones while setting up the layout. Remove it before going live.
+- live.html?scene=2 pins one scene (1 Desks, 2 Open trades, 3 What's moving, 4 How it works, 5 Scoreboard, 6 Chart).
+- live.html?speed=20 changes the seconds per scene (minimum 3).
+- live.html?sound=1 turns on a soft chime for trade alerts (off by default; the browser may need one click first).
+
+The page re-reads the desk snapshot every 60 s and live prices every 8 s. If the snapshot is more than 75 minutes old, a small amber "data catching up" pill appears.

@@ -37,6 +37,14 @@ The dashboard must feel natural and organic, with **no 90-degree angles anywhere
 ## Visual style and inspiration
 Cinematic midnight: deep navy and indigo shadows, soft teal and violet light, a few warm amber highlights. Resemble mist over dark water through diffuse radial gradients. Panels look like smoked glass, with cool moonlit edges and subtle colored glows. A very faint, static film-grain texture (opacity 3.5%) sits behind the content; dark vignette around the page edges. No images are published.
 
+<!-- LOCAL INSPIRATION START -->
+Inspiration reviewed locally (references kept only in this local copy):
+- /workspace/bluecoat-stills/bluecoat-gdansk-s01.png — midnight navy (#02050d, #081021, #122841, #1f3e61), teal streetlights (#3f767b), red tail lights (#721c20).
+- /workspace/porch-stills/porch-vilnius-s01.png — blue fog (#060e19, #0b1725, #18293d, #244264), warm windows.
+- /workspace/leloskeelo/slow-tide/slow-tide-loop-still.png — rainy blue-gray night (#02060a, #182737, #314b5b), teal (#498c8a) and violet (#605d9c) reflections.
+- /workspace/leloskeelo/lakefront-zero/Lakefront_Zero_Thumbnail.jpg and /workspace/leloskeelo/lakefront-zero/full_935.png — mint moonlight (#7ccfb7, #bff4dc), indigo (#40387f), amber lights (#7c6658), painterly texture and film grain.
+<!-- LOCAL INSPIRATION END -->
+
 The artwork is darker than a readable dashboard can be, so its highlight colors are brightened for text and data. Ink remains warm off-white. Headings use tight, moderately heavy sans-serif type with a quiet cinematic feel; numerical data and small labels use precise monospace.
 
 ## Color palette
@@ -346,3 +354,66 @@ Every section gets one short muted subtitle explaining why it matters. Risk dial
 
 ### Privacy
 - Paper only and read-only. New builder fields are limited to the sanitized trade explanation and aggregate daily closed P&L. No ids, paths or account data. The existing privacy check remains in force.
+
+
+## Stream mode (TikTok LIVE) (added Dec 30, 2026, before building)
+Owner request: show the paper fund on TikTok LIVE. Viewers cannot tap or scroll, so `live.html` is a separate, self-running vertical page. All hard rules above still apply: artwork palette, no 90-degree angles anywhere, organic rounded shapes, smooth motion, high contrast, paper only, no account data, ids, addresses or keys. `index.html` stays the operator dashboard and gains only a subtle footer link to stream mode.
+
+### Canvas and scaling
+- Design canvas 1080 x 1920 (9:16). The page scales the canvas uniformly to fit any window (`scale = min(vw/1080, vh/1920)`) and centers it; unused space is letterboxed in the page background #040812. No scrolling, no interaction required.
+- On a 390 x 844 phone the canvas is 390 x 693, centered, with letterbox bands above and below.
+
+### TikTok safe zones (1080 x 1920 coordinates)
+- Top 10% (y 0-192): TikTok LIVE header. Background only.
+- Right 15% (x 918-1080): action buttons (like, comment, share). Background only.
+- Bottom 30% (y 1344-1920): comments, gifts, caption. Background only.
+- Left margin 48. Key content lives in x 48-900 (852 wide), y 204-1332: the upper-middle band.
+- `?guides=1` draws a hidden overlay: translucent red bands over the three unsafe zones with labels, and a dashed rounded outline of the safe area. Off by default.
+
+### Always-on layers (never cycle away)
+1. **Header strip** (y 204-276): left, the pill "PAPER TRADING · NOT FINANCIAL ADVICE · NO REAL MONEY" (#ffd85c on #241c00, fully rounded). Right, the wordmark "LeloSkeelo" with "@leloskeelo8" beneath in muted text. Beside it a pulsing live dot (green when live prices arrived in the last 60 s, amber otherwise) and the CT clock (h:mm:ss AM/PM CT) in JetBrains Mono.
+2. **Hero** (y 292-548): label "TOTAL EQUITY · BOTH PAPER DESKS". Combined equity, huge (about 150px, weight 800, tabular numerals), animated count-up/down over 0.9 s when it changes. Under it a rounded pill with the signed $ and % change vs the combined start ($1,100, or the sum of desk starts), green up / red down, plus "started at $1,100". Small amber pill "data catching up" appears here only when the snapshot is more than 75 minutes old (never red on stream).
+3. **Scene area** (y 566-1216): the cycling scenes, with a small scene title and six rounded progress dots at its top.
+4. **Ticker** (y 1236-1332): the bottom of the safe area. A rounded glass capsule with softly faded ends, scrolling live prices for all 18 markets (Hyperliquid desk markets then Alpaca/US markets), each item "desk dot · market · price · 1h change", green/red by 1h change. Loops seamlessly; static under reduced motion.
+
+### Scenes (about 12 s each, `?speed=seconds` changes it)
+Smooth crossfade with a gentle 28px upward slide (0.8 s). Order:
+1. **Desks** — two large glass cards, Hyperliquid $100 desk (teal) and Alpaca/US $1,000 desk (violet): desk name, run name, live equity (about 84px), signed $ and % vs start, a rounded progress bar of equity against start, open trade count, and run-to-date wins/losses. Halted desks show an amber "HALTED" pill.
+2. **Open trades** — up to four big cards. Each: market (friendly name, e.g. NVDA, S&P 500, Gold), LONG/SHORT pill, desk dot, live P&L $ and R, entry / now / stop / first target, and a rounded stop-to-target progress bar (stop at the left in red, final target at the right in green, entry tick, glowing marker at the current price). Plain-English one-liner: "Betting NVDA falls — stop at 138.32, first target 135.85" ("rises" for longs). Empty state: "Bots are watching 18 markets — no trades open".
+3. **What's moving** — top 5 movers by absolute 1h change from live prices, across both desks (a market listed on both desks appears once, preferring the Hyperliquid listing). Each row: rank bubble, market, desk label, price, big signed 1h change, and a rounded bar whose length is proportional to |1h change|.
+4. **How it works** — the bot pipeline as an animated vertical flow with a glowing pulse travelling down it: Scouts find (HUNTER crypto · ORACLE stocks · MINER gold) → GUARD checks the math → JUDGE debates bull vs bear → BANKER sizes the trade → SNIPER places the paper trade → SCRIBE logs everything. Each step has a plain one-liner. Footer line: "Nobody skips a step. Paper trades only."
+5. **Scoreboard** — today's closed trades (market, side, result, P&L) and run-to-date totals per desk and combined: closed trades, wins, losses, win rate, realized P&L. Empty state: "No trades closed yet today."
+6. **Chart** — big smooth line (monotone curve, gradient fill) of the market with the largest open position by dollar size; if nothing is open, the top mover. 5-minute candles from Hyperliquid (US stocks use the matching Hyperliquid xyz perp). Horizontal rounded-label lines for entry (desk accent), stop (red) and targets (green). Title shows market, side and live price. If no position is open the chart shows price only.
+
+### Event alerts
+- Detected by diffing snapshots (every 60 s): a position that was not in the previous snapshot = "NEW TRADE: SHORT SOL"; a trade newly in the closed list = result banner. Also detected live: price crossing a stop or a take-profit level of an open position = "STOPPED OUT −$1.12" / "TARGET HIT +$0.42". The first snapshot never triggers alerts, and a live crossing is announced once per position and level.
+- Banner: large rounded glass capsule over the scene area, about 6 s, springy scale-in and fade-out, colored by outcome (teal for new trade, green for profit, red for loss). Scene cycling pauses while a banner shows, then resumes. Queued if several arrive together.
+- Optional soft chime, off by default; `?sound=1` enables it (browsers may keep it silent until the page is clicked once).
+
+### Query parameters
+- `?scene=N` (1-6) pins one scene. `?speed=seconds` sets scene length (minimum 3). `?guides=1` shows safe-zone guides. `?sound=1` enables the chime.
+
+### Visual style, typography, colors
+- Same cinematic midnight background as the dashboard: #040812 with soft radial glows (#12304b top left, #0d3d40 upper center, #302454 top right), faint film grain. Cards are smoked glass (rgba(12,22,40,.82)), 1px rgba(145,177,210,.18) border, asymmetric radii 44px 36px 44px 36px, soft shadow.
+- Type: Inter for text, JetBrains Mono for numbers and the clock. Minimum text size on the canvas 26px so it stays readable on a phone stream.
+- Colors: txt #f1f0e8, mut #acb9cb, grn #6ce5b5, red #ff8190, amb #f4c779, Hyperliquid teal #65d8d0, Alpaca/US violet #bfa5ff, paper pill #ffd85c on #241c00.
+
+### Data
+- Snapshot `data/snapshot.json` re-read every 60 s: desks (balance, start, equity, wins, losses), positions (qty, entry, stop, tps, side), trades.
+- Live in the browser every 8 s, same public sources as index.html: Hyperliquid `allMids` (main and xyz dex), Alpaca keyless crypto quotes, CNBC stock quotes, Coinbase public tickers. 1h change from public candles every 60 s, falling back to snapshot 1h change.
+- Equity per desk = realized balance + live unrealized P&L of its open positions (same as the dashboard); falls back to snapshot equity.
+
+### Motion and accessibility
+- `prefers-reduced-motion`: no count-up, no sliding, no ticker scroll, no travelling pulse; scenes switch with a simple fade.
+- Page is read-only and paper-only. `noindex` like the dashboard.
+
+### Desktop and phone behavior
+- Desktop / LIVE Studio browser source: set the source to 1080 x 1920 and the canvas fills it exactly.
+- Landscape windows: canvas fits by height, letterboxed left and right.
+- Phone browser or phone screen share: canvas fits by width, letterboxed top and bottom; all text scales with it.
+
+### Built notes (Dec 30, 2026)
+- Header strip uses two rows inside the safe area: LeloSkeelo wordmark and handle on the left with the live dot and CT clock on the right, and the paper-trading pill on the row beneath, because all three did not fit on one row within the 852px safe width.
+- The amber "data catching up" pill sits at the lower right of the hero card.
+- Chart scene draws a smooth 5-minute close line (not candles), per the organic-shapes rule.
+- "How it works" shows six steps; the Scouts step names all three scout bots (HUNTER, ORACLE, MINER), so all seven pipeline bots appear.
