@@ -248,3 +248,40 @@ Owner-approved additions, inspired by a multi-monitor trading-desk layout. All h
 
 ### Reference check
 As specified in "Reference prices: Coinbase and Robinhood" above.
+
+## Freshness (added Dec 30, 2026, before building)
+Purpose: make old desk snapshots, old desk feeds and paused browser prices obvious without interrupting the visitor. These indicators are display-only and never affect trading or paper state.
+
+### Data and privacy
+- The snapshot builder writes `generatedAt` as a UTC ISO-8601 timestamp, retaining the existing `generatedMs` and `generatedCt`. The page uses `generatedAt`, falling back to `generatedMs` for older snapshots.
+- Each desk keeps `feed.lastPullMs` (Unix milliseconds) and `feed.lastPullCt`: the newest price pull recorded for that desk in the snapshot.
+- Optional top-level `lastHeartbeatCt` contains only the CT timestamp from the last line of the heartbeat log, normalized to `YYYY-MM-DD HH:MM:SS CT`. If the log is missing, empty or unreadable, or its last line has no valid timestamp, the field is omitted. No other log text is published. All fields pass the existing privacy check; no paths, ids or account data are added.
+
+### Thresholds and behavior
+| Condition | Presentation |
+|---|---|
+| Snapshot age ≤ 75 min | No snapshot banner. |
+| Snapshot age > 75 min and ≤ 3 h | Amber banner: "Desk data is X old — heartbeat should refresh it within the hour". |
+| Snapshot age > 3 h | Red banner: "Desk data is stale (X old)". |
+| Snapshot time missing or invalid | Amber banner: "Desk data time is unavailable". |
+| Desk's newest pull > 10 min older than the snapshot time, or no pull recorded | That desk's feed status becomes a red full-pill badge "feed stale at snapshot". |
+| A desk's live browser price source fails for > 60 s | Amber full-pill "live prices paused" in the header. |
+
+- Snapshot age = current browser time minus snapshot generation time. X is a readable duration such as "76 min", "3 h 5 min" or "2 d 4 h". Negative ages from small clock differences count as zero.
+- Desk feed health is measured only against the snapshot time, so an old snapshot does not by itself mark a previously healthy desk feed stale. Existing desk statuses remain for pulls at most 10 minutes old: green "OK at snapshot" under 3 minutes, red "gap Xm at snapshot" from 3 through 10 minutes. Live browser prices remaining OK do not hide a stale desk badge.
+- Live browser prices are tracked separately for Hyperliquid crypto, Hyperliquid stock and gold perps, Alpaca crypto and CNBC stock quotes. A source is failing when its request errors or returns no usable price. The failure clock starts at that source's last successful fetch, or at page load if it never succeeded. The pill names the affected sources in its tooltip and accessible label, and disappears automatically when all tracked sources recover.
+- A closed stock market that still returns a successful quote response is not a live-price failure. Coinbase reference prices, candles and order books keep their own existing status indicators.
+- Freshness is evaluated when the snapshot loads and after price polls, every 30 seconds on a dedicated timer, and when the tab becomes visible again. A fresh snapshot clears the banner automatically.
+
+### Layout, visual style and typography
+- The banner sits directly below the sticky header and above the desks, aligned with the content width (max 1600px). It scrolls with the page so the sticky header stays compact. If the snapshot banner is hidden, no empty space remains.
+- Banner: deep navy base #040812 with a soft radial wash of amber #f4c779 or red #ff8190, a muted tinted border and a subtle glow. Asymmetric rounded corners 26px 22px 26px 22px; 14px 20px padding. No square corners, straight divider lines or hard edges.
+- Warning text: Inter 14px, semibold, in the warning color, with natural wrapping. A second line in muted #acb9cb, Inter 12px, says that the warning refers to desk balances, positions and history and that browser prices are checked separately. The main sentence stays exact.
+- A small rounded, decorative dot precedes the text. Text carries the meaning, so color is never the only signal.
+- The amber live pill sits directly after "Live prices" in the header metadata. Amber #f4c779 text on a pale amber tint, Inter 11px semibold, 2px 10px padding, full pill radius. Desk stale badges use the same pill shape with red #ff8190.
+- "Last heartbeat: <CT time>" appears in the header after the last desk snapshot only when the snapshot contains that field. It uses the existing muted #acb9cb header text and warm ivory #f1f0e8 values. Timestamps use the existing Central Time display.
+- Both notices use polite live regions and update their text only when it changes. No flashing or pulsing animations.
+
+### Desktop and mobile
+- Desktop (1400px): banner spans the content width, with the warning and supporting line stacked.
+- Mobile (390px): banner has 12px side margins, 12px 16px padding, 22px 18px 22px 18px corners and 13px main text. Header metadata and pills wrap onto additional rows. Desk badges may wrap their text while keeping rounded corners. No horizontal scrolling.
