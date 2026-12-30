@@ -493,6 +493,33 @@ Status: local preview only, awaiting the owner's approval. Starts from the raven
 **Kept behaviors**
 Reactions and sounds on alerts, thinking on How it works, `?sound=1`, `?music=`, `?raven=0`, `?demo=alerts`, reduced motion, and the Safari PNG fallback, now using the new crow frames.
 
+#### Phone readability, timing and low trade alerts (Dec 30, 2026)
+
+This subsection takes precedence over earlier conflicting stream-page details.
+
+**Timing**
+- Open trades and Chart: 25 seconds each. How it works: 8 seconds. Desks, What's moving and Scoreboard: 12 seconds. A valid `?speed=seconds` overrides every scene; `?scene=N` still pins a scene.
+
+**Layout**
+- Move the yellow paper-trading disclaimer out of the header to a standalone pill directly below the equity card, at y 522, with 28 px text. The header becomes one row (y 198–250). Move the equity card up from y 292 to y 256, keeping x 48–585 with the crow and its current size. Scenes begin at y 578.
+- Ticker text grows from 28 to 42 px. When the sound button is visible, give the ticker more width (x 48–570) and stack each complete item on two lines; the sound button sits to its right (x 584–900), with wrapped text.
+- All key content remains within x 40–918 and y 192–1344.
+
+**Readability**
+- LONG/SHORT pills grow from 22 to 36 px. Ticker 28 → 42 px. Trade P&L 36 → 54 px; closed-trade P&L 31 → 46.5 px; desk P&L 34 → 51 px; equity-card P&L 26 → 39 px; scoreboard and run P&L increase proportionally.
+- Open trades show the two positions with the largest absolute live P&L when more than two exist, plus "+N more open". Show stop, entry, current price and target in a readable grid at 36 px or more. Shorten the explanation to "Betting X falls/rises" at 36 px, removing repeated stop and target values. Remove secondary R-multiple text.
+- How it works shows six single-line steps at 40 px: SCOUTS — find trade ideas; GUARD — checks the math; JUDGE — debates bull vs bear; BANKER — sizes the trade; SNIPER — opens paper trades; SCRIBE — logs everything.
+- Chart labels for entry, stop and target are 36 px. Label only entry, stop and the first target, separating labels vertically if the lines are close.
+- Cut the repeated starting-equity line from the equity card; each desk still shows its starting amount.
+- Cut small secondary subtitles and enlarge remaining scoreboard text. Show the two most recent closed trades. Scoreboard closed rows use two lines; show up to two recent closed rows if needed to fit, retaining the "+N more today" chip.
+
+**Trade alerts**
+- Real position openings and closings detected between snapshots, and live stop/target crossings, show an alert and trigger the existing crow reaction. Opening uses `open`; profitable closes and targets use `target_hit`; losing closes and stops use `stop_out`. Audio remains subject to `?sound=1` and the browser unlock. The initial snapshot does not announce old trades.
+- Avoid duplicate alerts when a live crossing is followed by the corresponding closed trade in a snapshot.
+- The alert is a rounded, low strip at x 48–900, directly above the ticker (and above the sound-button row when that is visible), fully above y 1344. It never covers the equity card.
+- Background midnight blue #0b1430, teal #65d8d0 and violet #bfa5ff border and text. Only P&L values use green or red. Main alert text is about 42 px.
+- While an alert is visible, shorten the scene area above it and fit the active scene into that space, restoring the scene when the alert ends. The ticker and sound button remain visible and usable. Temporarily hide the scene heading and reduce padding and gaps so the main text keeps its full size.
+
 #### Scene containment and price ticker (Dec 30, 2026)
 
 This subsection supersedes earlier layout details where they conflict.
