@@ -493,6 +493,13 @@ Status: local preview only, awaiting the owner's approval. Starts from the raven
 **Kept behaviors**
 Reactions and sounds on alerts, thinking on How it works, `?sound=1`, `?music=`, `?raven=0`, `?demo=alerts`, reduced motion, and the Safari PNG fallback, now using the new crow frames.
 
+#### Crow visibility at phone size (Dec 30, 2026)
+
+- Separate the dark perched crow from the dark tree with a static, soft teal and violet moon halo behind the nest. The halo sits above the tree layer and below the crow; it fades to transparent without hard edges, and fades out before the equity card. Hide it when the crow is disabled or hidden.
+- Apply the same gentle brightness and contrast lift and teal/violet rim-light drop shadows to the static idle image, WebM videos, PNG fallback canvas, and reduced-motion still. Cover idle, trade_open, target_hit, stop_out, and thinking. Keep the crow dark and preserve the front of the nest above its feet.
+- Keep the existing 317 px crow and its position at (574, 157). The target-hit wings already reach y 194 and x 588, only a few pixels from the top safe boundary (192) and the equity card (585), so enlarging the crow by 10–15% would cross those limits.
+- All lighting is static, including with reduced motion. No symbols or hard-edged shapes.
+
 #### Phone readability, timing and low trade alerts (Dec 30, 2026)
 
 This subsection takes precedence over earlier conflicting stream-page details.

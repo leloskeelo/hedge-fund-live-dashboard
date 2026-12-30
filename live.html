@@ -561,6 +561,11 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 #stage.alert-on .more{min-height:36px;padding-top:1px;padding-bottom:1px}
 #paperNote{left:44px;max-width:870px;padding:6px 20px;font-size:28px;font-weight:600;letter-spacing:-.015em;justify-content:center}
 #stage #heroStart.is-start{display:none}
+/* Static moonlight behind the perched crow, shared by every rendering mode */
+#crowHalo{position:absolute;left:588px;top:194px;width:326px;height:322px;z-index:2;pointer-events:none;border-radius:50%;
+ background:radial-gradient(closest-side,rgba(153,224,224,.48) 0%,rgba(101,216,208,.36) 25%,rgba(120,198,220,.24) 48%,rgba(191,165,255,.14) 70%,rgba(191,165,255,.05) 86%,rgba(191,165,255,0) 100%);}
+#stage:not(.with-raven) #crowHalo,#stage:has(#raven[hidden]) #crowHalo{display:none}
+#stage.norse #raven{filter:brightness(1.55) contrast(1.12) drop-shadow(0 0 2px rgba(101,216,208,.95)) drop-shadow(0 0 2px rgba(101,216,208,.8)) drop-shadow(0 0 10px rgba(191,165,255,.65));}
 </style>
 </head>
 <body>
@@ -591,6 +596,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
  </div>
  <div id="ticker"><div id="tickTrack"><span class="ticker-empty">Loading prices…</span></div></div>
  <div id="alert" role="status"><div id="alertBox"><small id="alertK"></small><b id="alertT"></b><span id="alertP" class="alert-pnl"></span><span id="alertS"></span></div></div>
+ <div id="crowHalo" aria-hidden="true"></div>
  <div id="raven" aria-hidden="true" hidden>
   <video muted playsinline webkit-playsinline preload="auto" disablepictureinpicture hidden></video>
   <video muted playsinline webkit-playsinline preload="auto" disablepictureinpicture hidden></video>
