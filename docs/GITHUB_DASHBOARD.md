@@ -4,7 +4,7 @@ Dashboard repo (PUBLIC): https://github.com/leloskeelo/hedge-fund-live-dashboard
 Pages URL: https://leloskeelo.github.io/hedge-fund-live-dashboard/
 
 The repo holds only the static page (`index.html`, `README.md`, `.nojekyll`,
-`.github/workflows/pages.yml`) and `data/snapshot.json`. No fund code, no keys.
+`.github/workflows/pages.yml`, `.github/workflows/heartbeat.yml`) and `data/snapshot.json`. No fund code, no keys.
 
 ## What is live vs snapshot
 - Live in the visitor's browser (polled every 8 s, straight from public APIs):
@@ -82,3 +82,21 @@ Pages on once: repo → Settings → Pages → Build and deployment → Source: 
 branch" → Branch: `main`, folder: `/ (root)` → Save. After that every push publishes
 automatically within a minute or two. (Choosing Source: "GitHub Actions" also works; then
 re-run the "Deploy dashboard to GitHub Pages" workflow.)
+
+## Hourly heartbeat
+- `.github/workflows/heartbeat.yml` runs every hour at minute 17 (`17 * * * *`, UTC) and can also be started manually with `workflow_dispatch`.
+- The single job has a 5-minute timeout and no repository permissions. It sends a JSON POST (`{"source":"github-heartbeat"}`) to the Grok Bot routine webhook, authenticating with the encrypted GitHub Actions repository secret `GROK_ROUTINE_WEBHOOK_SECRET`. The workflow never prints the secret or the response body. It retries failures 3 times and exits successfully with a notice if the secret is not set.
+- The routine restarts dead price feeds, appends a line to the private heartbeat log, rebuilds the snapshot and pushes it through the GitHub connector. It is paper-only and places no orders.
+- Recommended heartbeat log format (private file `/workspace/hedge-fund-archive/heartbeat.log`): append one line per heartbeat **before** building the snapshot, for example with:
+  ```
+  TZ=America/Chicago date '+%Y-%m-%d %H:%M:%S CT' >> /workspace/hedge-fund-archive/heartbeat.log
+  ```
+  The builder publishes only that timestamp as optional `lastHeartbeatCt`, and the page shows "Last heartbeat". If the log is absent, the field is omitted. ISO timestamps with a time zone and JSON lines with a time field are also accepted.
+- GitHub disables scheduled workflows in public repositories after 60 days without repository activity. Regular snapshot pushes keep the repository active. If the workflow is disabled, re-enable it from the repository's Actions tab.
+- GitHub can delay scheduled runs during periods of load.
+
+## Freshness warnings
+- Snapshot older than 75 minutes: amber banner. Older than 3 hours: red banner.
+- A desk whose newest price pull is more than 10 minutes older than the snapshot itself gets a red "feed stale at snapshot" badge.
+- If a live browser price source has been failing for more than 60 seconds, the header shows an amber "live prices paused" pill.
+- The page re-evaluates freshness every 30 seconds.

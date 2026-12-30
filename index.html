@@ -306,6 +306,18 @@ main.stack{display:flex;flex-direction:column;gap:20px}
  .prices td.price.flash-up{background:rgba(108,229,181,.28)!important}
  .prices td.price.flash-down{background:rgba(255,129,144,.28)!important}
 }
+/* Freshness */
+.fresh-banner{position:relative;z-index:1;width:calc(100% - 48px);max-width:1552px;margin:20px auto 0;padding:14px 20px;display:flex;align-items:flex-start;gap:12px;
+ border:1px solid rgba(244,199,121,.38);border-radius:26px 22px 26px 22px;background:radial-gradient(ellipse at 0% 0%,rgba(244,199,121,.16),transparent 65%),var(--bg);
+ box-shadow:0 0 28px rgba(244,199,121,.08);color:var(--amb)}
+.fresh-banner[hidden],#heartbeatWrap[hidden],#livePaused[hidden]{display:none!important}
+.fresh-banner.fresh-red{border-color:rgba(255,129,144,.42);background:radial-gradient(ellipse at 0% 0%,rgba(255,129,144,.16),transparent 65%),var(--bg);box-shadow:0 0 28px rgba(255,129,144,.09);color:var(--red)}
+.fresh-banner .dot{width:9px;height:9px;margin:6px 0 0;background:currentColor;border-radius:50%;flex:none}
+.fresh-main{font:600 14px/1.5 var(--sans);overflow-wrap:anywhere}
+.fresh-sub{font:400 12px/1.5 var(--sans);color:var(--mut);margin-top:2px}
+.live-paused{display:inline-block;max-width:100%;padding:2px 10px;border-radius:999px;background:rgba(244,199,121,.14);color:var(--amb);font:600 11px/1.5 var(--sans)}
+.feed-stale{display:inline-block;max-width:100%;padding:3px 12px;border-radius:999px;background:rgba(255,129,144,.14);color:var(--red);font:600 14px/1.35 var(--sans);white-space:normal}
+@media(max-width:760px){.fresh-banner{width:calc(100% - 24px);margin-top:14px;padding:12px 16px;border-radius:22px 18px 22px 18px;gap:10px}.fresh-main{font-size:13px}}
 </style>
 </head>
 <body>
@@ -317,10 +329,12 @@ main.stack{display:flex;flex-direction:column;gap:20px}
  <div class="meta">
   <span class="clock"><span class="pulse" aria-hidden="true"></span><b id="clock">—</b></span>
   <span>Last desk snapshot: <b id="snapTime">loading…</b> <span id="snapAge"></span></span>
-  <span>Live prices: <b id="liveTime">connecting…</b></span>
+  <span id="heartbeatWrap" hidden>Last heartbeat: <b id="heartbeatTime"></b></span>
+  <span>Live prices: <b id="liveTime">connecting…</b></span><span class="live-paused" id="livePaused" role="status" aria-live="polite" hidden></span>
   <span class="note">No real orders. Prices refresh in your browser every 8 s.</span>
  </div>
 </header>
+<div class="fresh-banner" id="freshBanner" role="status" aria-live="polite" aria-atomic="true" hidden><span class="dot" aria-hidden="true"></span><div><div class="fresh-main" id="freshMain"></div><div class="fresh-sub">This refers to desk balances, positions and history. Browser prices are checked separately.</div></div></div>
 <main id="desks"><div class="empty">Loading desk snapshot…</div></main>
 <footer>
  <div><span class="dot" style="background:var(--grn)"></span>Live = price fetched by your browser straight from the public market API.
@@ -328,7 +342,7 @@ main.stack{display:flex;flex-direction:column;gap:20px}
  <span class="dot" style="background:var(--red);margin-left:10px"></span>Stale = no fresh price.</div>
  <div>Reference check compares each desk's price with Coinbase (live in your browser, every 8 s) and Robinhood (from the desk snapshot, with its quote time). Differences over 0.5% are flagged unless the reference quote is older than 15 minutes. xyz:SP500 and xyz:GOLD are shown next to SPY and GLD without a percentage, because they trade on a different scale.</div>
  <div>Candles and order books come from public Hyperliquid and Coinbase market data in your browser. US stock candles and books use the matching Hyperliquid xyz perp as a proxy. Heatmap volume, risk figures and the pipeline feed come from the desk snapshot.</div>
- <div>Desk balances, positions, trades and idea counts come from the desk snapshot, which is updated on a schedule (morning recap and overnight checks). Open-position profit/loss is recomputed from live prices. All times are Central Time (CT). Simulated paper results, not investment advice.</div>
+ <div>Desk balances, positions, trades and idea counts come from the desk snapshot, which is updated on a schedule (hourly heartbeat, morning recap and overnight checks). Open-position profit/loss is recomputed from live prices. All times are Central Time (CT). Simulated paper results, not investment advice.</div>
 </footer>
 
 <script>
@@ -366,11 +380,11 @@ function hlPost(body){ return jfetch(HL, {method:"POST", headers:{"Content-Type"
 async function pollLive(){
   const now = Date.now();
   const jobs = [
-    hlPost({type:"allMids"}).then(d=>{ for(const s of ["BTC","ETH","SOL"]) if(d[s]!=null) setLive("hl", s, num(d[s]), now, now, "Hyperliquid API"); }).catch(e=>{ state.errs.hl = e.message; }),
-    hlPost({type:"allMids", dex:"xyz"}).then(d=>{ for(const s of ["xyz:NVDA","xyz:TSLA","xyz:AAPL","xyz:MU","xyz:SP500","xyz:GOLD"]) if(d[s]!=null) setLive("hl", s, num(d[s]), now, now, "Hyperliquid API"); }).catch(e=>{ state.errs.hl = e.message; }),
-    jfetch(ALPACA_Q).then(d=>{ const q=d.quotes||{}; for(const s of ["BTC/USD","ETH/USD","SOL/USD"]){ const x=q[s]; if(x && x.bp>0 && x.ap>0){ setLive("us", s, (x.bp+x.ap)/2, Date.parse(x.t)||now, now, "Alpaca crypto"); } } }).catch(e=>{ state.errs.alp = e.message; }),
+    trackLive("hl", hlPost({type:"allMids"}), d=>!!d && ["BTC","ETH","SOL"].some(s=>num(d[s])>0)).then(d=>{ for(const s of ["BTC","ETH","SOL"]) if(d[s]!=null) setLive("hl", s, num(d[s]), now, now, "Hyperliquid API"); }).catch(e=>{ state.errs.hl = e.message; }),
+    trackLive("xyz", hlPost({type:"allMids", dex:"xyz"}), d=>!!d && ["xyz:NVDA","xyz:TSLA","xyz:AAPL","xyz:MU","xyz:SP500","xyz:GOLD"].some(s=>num(d[s])>0)).then(d=>{ for(const s of ["xyz:NVDA","xyz:TSLA","xyz:AAPL","xyz:MU","xyz:SP500","xyz:GOLD"]) if(d[s]!=null) setLive("hl", s, num(d[s]), now, now, "Hyperliquid API"); }).catch(e=>{ state.errs.hl = e.message; }),
+    trackLive("alp", jfetch(ALPACA_Q), d=>{ const q=(d&&d.quotes)||{}; return ["BTC/USD","ETH/USD","SOL/USD"].some(s=>q[s] && q[s].bp>0 && q[s].ap>0); }).then(d=>{ const q=d.quotes||{}; for(const s of ["BTC/USD","ETH/USD","SOL/USD"]){ const x=q[s]; if(x && x.bp>0 && x.ap>0){ setLive("us", s, (x.bp+x.ap)/2, Date.parse(x.t)||now, now, "Alpaca crypto"); } } }).catch(e=>{ state.errs.alp = e.message; }),
     ...["BTC","ETH","SOL"].map(c => jfetch(COINBASE_T + c + "-USD/ticker").then(t=>{ const v=num(t.price); if(v>0){ state.cb[c]={price:v, quoteMs:Date.parse(t.time)||now, fetchMs:now}; state.cbLastOk=now; } }).catch(e=>{ state.errs.cb = e.message; })),
-    jfetch(CNBC_Q).then(d=>{ const arr=(((d||{}).FormattedQuoteResult||{}).FormattedQuote)||[]; for(const q of arr){ let last=num(q.last), t=Date.parse(q.last_time); const ext=q.ExtendedMktQuote||{}; if(q.curmktstatus && q.curmktstatus!=="REG_MKT" && num(ext.last)){ last=num(ext.last); t=Date.parse(ext.last_time)||t; } if(last){ setLive("us", q.symbol, last, t||now, now, "CNBC quote", q.curmktstatus); } } }).catch(e=>{ state.errs.cnbc = e.message; }),
+    trackLive("cnbc", jfetch(CNBC_Q), d=>{ const arr=(((d||{}).FormattedQuoteResult||{}).FormattedQuote)||[]; return arr.some(q=>{ const e=q.ExtendedMktQuote||{}; return num(q.last)>0 || (q.curmktstatus && q.curmktstatus!=="REG_MKT" && num(e.last)>0); }); }).then(d=>{ const arr=(((d||{}).FormattedQuoteResult||{}).FormattedQuote)||[]; for(const q of arr){ let last=num(q.last), t=Date.parse(q.last_time); const ext=q.ExtendedMktQuote||{}; if(q.curmktstatus && q.curmktstatus!=="REG_MKT" && num(ext.last)){ last=num(ext.last); t=Date.parse(ext.last_time)||t; } if(last){ setLive("us", q.symbol, last, t||now, now, "CNBC quote", q.curmktstatus); } } }).catch(e=>{ state.errs.cnbc = e.message; }),
   ];
   await Promise.allSettled(jobs);
   render();
@@ -927,6 +941,90 @@ function spark(desk, m){
   return `<svg class="spark" viewBox="0 0 ${w} ${ht}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${col}" stop-opacity=".28"/><stop offset="100%" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><path d="${line} L${w-2},${ht} L2,${ht} Z" fill="url(#${id})"/><path d="${line}" fill="none" stroke="${col}" stroke-width="1.8" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
 }
 
+// ---------- freshness ----------
+const freshStarted = Date.now();
+const liveSources = {
+  hl:{name:"Hyperliquid crypto",ok:null,failed:false},
+  xyz:{name:"Hyperliquid stock and gold perps",ok:null,failed:false},
+  alp:{name:"Alpaca crypto",ok:null,failed:false},
+  cnbc:{name:"CNBC stocks",ok:null,failed:false}
+};
+function trackLive(key, promise, usable){
+  return promise.then(d=>{
+    if(!usable(d)) liveSources[key].failed=true;
+    else { liveSources[key].ok=Date.now(); liveSources[key].failed=false; }
+    return d;
+  },e=>{ liveSources[key].failed=true; throw e; });
+}
+function snapshotMs(s){
+  if(!s) return null;
+  const t = typeof s.generatedAt==="string" ? Date.parse(s.generatedAt) : NaN;
+  if(Number.isFinite(t)) return t;
+  return typeof s.generatedMs==="number" && Number.isFinite(s.generatedMs) && s.generatedMs>0 ? s.generatedMs : null;
+}
+function freshAge(ms){
+  const m=Math.floor(Math.max(0,ms)/60000);
+  if(m<120) return m+" min";
+  if(m<1440){ const h=Math.floor(m/60), r=m%60; return h+" h"+(r?" "+r+" min":""); }
+  const d=Math.floor(m/1440), h=Math.floor((m%1440)/60);
+  return d+" d"+(h?" "+h+" h":"");
+}
+function deskFeedInfo(d,s){
+  const f=d.feed||{}, t=snapshotMs(s);
+  const pull=typeof f.lastPullMs==="number" && Number.isFinite(f.lastPullMs) && f.lastPullMs>0 ? f.lastPullMs : null;
+  const diff=pull && t ? Math.max(0,t-pull) : null;
+  return {diff,stale:diff==null ? !pull : diff>10*60e3};
+}
+function setText(el,text){ if(el.textContent!==text) el.textContent=text; }
+function feedBadge(d,s){
+  const info=deskFeedInfo(d,s);
+  if(info.stale) return '<span class="feed-stale">feed stale at snapshot</span>';
+  if(info.diff!=null && info.diff<3*60e3) return '<span class="up">OK at snapshot</span>';
+  return '<span class="down">gap '+age(info.diff)+' at snapshot</span>';
+}
+function ctHeartbeat(hb){
+  // The stored heartbeat is already Central Time; format its components without shifting zones.
+  const year=+hb.slice(0,4),month=+hb.slice(5,7),day=+hb.slice(8,10);
+  const hour=+hb.slice(11,13),minute=hb.slice(14,16),second=hb.slice(17,19);
+  const months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  return months[month-1]+" "+day+", "+(hour%12||12)+":"+minute+":"+second+" "+(hour>=12?"PM":"AM")+" CT";
+}
+function renderFreshness(){
+  const now=Date.now(), s=state.snap;
+  const banner=document.getElementById("freshBanner");
+  if(s){
+    const t=snapshotMs(s), diff=t ? Math.max(0,now-t) : null;
+    let text="", red=false;
+    if(diff==null) text="Desk data time is unavailable";
+    else if(diff>3*3600e3){ text="Desk data is stale ("+freshAge(diff)+" old)"; red=true; }
+    else if(diff>75*60e3) text="Desk data is "+freshAge(diff)+" old — heartbeat should refresh it within the hour";
+    banner.hidden=!text;
+    banner.classList.toggle("fresh-red",red);
+    setText(document.getElementById("freshMain"),text);
+
+    const hb=typeof s.lastHeartbeatCt==="string" && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} CT$/.test(s.lastHeartbeatCt) ? s.lastHeartbeatCt : null;
+    document.getElementById("heartbeatWrap").hidden=!hb;
+    if(hb) setText(document.getElementById("heartbeatTime"),ctHeartbeat(hb));
+
+    if(state.built) for(const d of s.desks){
+      const el=document.getElementById("feed-status-"+d.key);
+      if(el){ const html=feedBadge(d,s); if(el.innerHTML!==html) el.innerHTML=html; }
+    }
+  }
+  const paused=Object.keys(liveSources).filter(k=>{
+    const x=liveSources[k];
+    return x.failed && now-(x.ok||freshStarted)>60e3;
+  }).map(k=>liveSources[k].name);
+  const pill=document.getElementById("livePaused");
+  pill.hidden=paused.length===0;
+  setText(pill,paused.length?"live prices paused":"");
+  const detail=paused.length ? "No recent live prices from: "+paused.join(", ") : "";
+  pill.title=detail;
+  pill.setAttribute("aria-label",paused.length ? "live prices paused. "+detail : "");
+}
+setInterval(renderFreshness,30000);
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") renderFreshness(); });
+
 function render(){
   const s = state.snap; if(!s || !state.built) return;
   const now = Date.now();
@@ -979,8 +1077,7 @@ function render(){
     const pnl = equity - d.start;
     const pnlPct = d.start ? pnl/d.start*100 : null;
     const f = d.feed||{};
-    const feedAge = f.lastPullMs && s.generatedMs ? Math.max(0, s.generatedMs - f.lastPullMs) : null;
-    const liveFresh = d.markets.length > 0 && d.markets.every(m=>{ const p = priceOf[m.market]; return p && p.live && !p.stale && !isNaN(p.ageMs); });
+        const liveFresh = d.markets.length > 0 && d.markets.every(m=>{ const p = priceOf[m.market]; return p && p.live && !p.stale && !isNaN(p.ageMs); });
     const endMs=parseCt(d.runEndCt);
     const remaining=endMs==null ? null : endMs-now;
     const daysLeft=remaining==null ? null : Math.max(0,Math.ceil(remaining/86400000));
@@ -991,7 +1088,7 @@ function render(){
       <div class="hero"><div class="l">Profit / loss</div><div class="v ${cls(pnl)}">${pct(pnlPct)}</div><div class="s ${cls(pnl)}">${signed(pnl)} <span class="muted">net</span></div></div>
       <div class="hero"><div class="l">Days left</div><div class="v">${daysLeft==null ? "—" : daysLeft}</div><div class="s">${remaining!=null && remaining<=0 ? "Ended" : "Ends "+esc(endShort)}</div><div class="progress" role="progressbar" aria-label="Run progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(progress)}"><span style="width:${progress.toFixed(1)}%"></span></div></div>
       </div><div class="secondary-grid"><div class="kpi"><div class="l">Balance (realized)</div><div class="v">${money(d.balance)}</div><div class="s">Open uPnL <span class="${cls(liveUnreal)}">${signed(liveUnreal)}</span></div></div>
-      <div class="kpi feed"><div class="l">Desk feed</div><div class="v">${feedAge!=null && feedAge<3*60e3 ? '<span class="up">OK at snapshot</span>' : '<span class="down">gap '+age(feedAge)+' at snapshot</span>'}</div><div class="s">Last pull ${f.lastPullCt ? esc(f.lastPullCt.slice(11)) : "—"}</div><div class="s">Frozen: this run ${f.frozenPctThisRun==null ? "—" : esc(f.frozenPctThisRun)+"%"} · 24h ${f.frozenPct24h==null ? "—" : esc(f.frozenPct24h)+"%"}</div>${liveFresh ? '<div class="s up live-ok"><span class="dot"></span>live prices OK</div>' : ""}</div></div>`;
+      <div class="kpi feed"><div class="l">Desk feed</div><div class="v" id="feed-status-${esc(d.key)}">${feedBadge(d,s)}</div><div class="s">Last pull ${f.lastPullCt ? esc(f.lastPullCt.slice(11)) : "—"}</div><div class="s">Frozen: this run ${f.frozenPctThisRun==null ? "—" : esc(f.frozenPctThisRun)+"%"} · 24h ${f.frozenPct24h==null ? "—" : esc(f.frozenPct24h)+"%"}</div>${liveFresh ? '<div class="s up live-ok"><span class="dot"></span>live prices OK</div>' : ""}</div></div>`;
 
     const tr = s.trades.filter(t=>t.desk===d.key);
     document.getElementById("tr-"+d.key).innerHTML = tr.length
@@ -1008,6 +1105,7 @@ function render(){
     drawCurve(d, equity);
   }
   renderPanels();
+  renderFreshness();
 }
 
 function drawCurve(d, liveEquity){
