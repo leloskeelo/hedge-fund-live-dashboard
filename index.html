@@ -219,7 +219,7 @@ function px(x){ if(x==null||isNaN(x)) return "—"; const a=Math.abs(x); const d
 function pct(x){ return (x==null||isNaN(x)) ? "—" : (x>0?"+":"") + x.toFixed(2) + "%"; }
 function cls(x){ return x>0?"up":(x<0?"down":""); }
 function age(ms){ if(ms==null) return "—"; const s=Math.max(0,Math.round(ms/1000)); if(s<90) return s+"s"; const m=Math.round(s/60); if(m<90) return m+"m"; return (m/60).toFixed(1)+"h"; }
-function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g, c=>({"&":"&","<":"<",">":">",'"':"""}[c])); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g, c=>String.fromCharCode(38)+({"&":"amp","<":"lt",">":"gt",'"':"quot"}[c])+";"); }
 function num(x){ if(x==null) return null; const v=parseFloat(String(x).replace(/,/g,"")); return isNaN(v)?null:v; }
 
 async function jfetch(url, opts){
@@ -335,7 +335,7 @@ function build(){
     <div class="chartbox"><canvas id="eq-${d.key}" role="img" aria-label="${esc(d.label)} equity chart"></canvas></div>
     <h3>Recent closed trades</h3>
     <div class="tw" id="tr-${d.key}"></div>
-    <h3>Idea pipeline & feed health (this run)</h3>
+    <h3>Idea pipeline ${String.fromCharCode(38)} feed health (this run)</h3>
     <div class="counts" id="cnt-${d.key}"></div>
   </section>`).join("");
   state.built = true;
@@ -427,7 +427,7 @@ function render(){
 
     const tr = s.trades.filter(t=>t.desk===d.key);
     document.getElementById("tr-"+d.key).innerHTML = tr.length
-      ? `<table class="records"><colgroup><col style="width:23%"><col style="width:17%"><col style="width:12%"><col style="width:16%"><col style="width:16%"><col style="width:16%"></colgroup><thead><tr><th>Closed</th><th>Market</th><th>Side</th><th>Entry</th><th>Exit</th><th>P&L</th></tr></thead><tbody>` + tr.map(t=>`<tr><td data-label="Closed">${esc(t.closedCt)}</td><td data-label="Market" class="market">${esc(t.market)}</td><td data-label="Side">${esc(t.side)}</td><td data-label="Entry">${px(t.entry)}</td><td data-label="Exit">${esc(t.exit)}</td><td data-label="P&L" class="${cls(t.pnl)}">${signed(t.pnl)}</td></tr>`).join("") + "</tbody></table>"
+      ? `<table class="records"><colgroup><col style="width:23%"><col style="width:17%"><col style="width:12%"><col style="width:16%"><col style="width:16%"><col style="width:16%"></colgroup><thead><tr><th>Closed</th><th>Market</th><th>Side</th><th>Entry</th><th>Exit</th><th>P${String.fromCharCode(38)}L</th></tr></thead><tbody>` + tr.map(t=>`<tr><td data-label="Closed">${esc(t.closedCt)}</td><td data-label="Market" class="market">${esc(t.market)}</td><td data-label="Side">${esc(t.side)}</td><td data-label="Entry">${px(t.entry)}</td><td data-label="Exit">${esc(t.exit)}</td><td data-label="P${String.fromCharCode(38)}L" class="${cls(t.pnl)}">${signed(t.pnl)}</td></tr>`).join("") + "</tbody></table>"
       : '<div class="empty">No closed trades yet this run.</div>';
 
     document.getElementById("cnt-"+d.key).innerHTML = [
