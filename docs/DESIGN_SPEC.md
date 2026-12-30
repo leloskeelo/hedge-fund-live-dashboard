@@ -493,6 +493,17 @@ Status: local preview only, awaiting the owner's approval. Starts from the raven
 **Kept behaviors**
 Reactions and sounds on alerts, thinking on How it works, `?sound=1`, `?music=`, `?raven=0`, `?demo=alerts`, reduced motion, and the Safari PNG fallback, now using the new crow frames.
 
+#### Tap to turn on sound
+
+- A real button labeled **Tap to turn on sound** appears only when `?sound=1` is set or the URL requests a recognized music track, and the requested audio has not started because the AudioContext is locked (or music has not started). It is absent without those parameters and when autoplay already works. Unknown music-only values remain silent, as before.
+- The normal ticker ends at y 1332 and the bottom TikTok zone begins at y 1344, so there is no free band beneath it. While the button is visible, the scene area is uniformly scaled to 0.846 from its top center (y 566–1116), and the ticker moves to y 1128–1204 (76 px tall).
+- The button is centered under the content area: x 140–808 (668 px), y 1216–1340 (124 px tall). It stays within x 48–900 and y 192–1344, covers no content, and remains tappable during alerts. On desktop the same canvas coordinates apply; on a 390 px phone the button is about 241 × 45 CSS px.
+- Style: a rounded pill (radius 999 px), dark #050a14 backing with the banner plate texture, a thin teal-to-violet-feeling teal border and soft outer glow. Cream Inter text, 36 px, weight 600. A simple SVG speaker icon in teal, with rounded strokes. No runes or symbols. Keyboard focus uses a rounded outer ring.
+- Tapping anywhere still unlocks audio. The button resumes AudioContext, starts requested music, and plays the `open` sound once at low gain (0.22) without triggering a crow reaction. Tapping elsewhere also confirms the initial unlock.
+- Hide with a 450 ms opacity fade only after the AudioContext is running and any requested music has started. Restore the normal scene and ticker layout after the fade, to avoid overlap during the transition.
+- If unlocking, music loading or confirmation audio fails, keep the button visible and change its text to **Sound blocked — check silent switch / volume**. Allow another tap to retry.
+- Music gain remains 0.35, ducking to 0.18 under alerts. Reduced motion keeps a short opacity fade but removes other transitions.
+
 ### Query parameters
 - `?scene=N` (1-6) pins one scene. `?speed=seconds` sets scene length (minimum 3). `?guides=1` shows safe-zone guides. `?sound=1` enables the chime.
 

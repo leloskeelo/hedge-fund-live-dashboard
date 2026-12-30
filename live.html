@@ -257,6 +257,24 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 #stage.norse.with-raven #hero{width:537px;padding:18px 24px}
 #stage.norse.with-raven .hero-row{row-gap:6px;column-gap:10px}
 #stage.norse.with-raven .hero-row2{right:24px}
+
+/* Tap to enable sound */
+#stage.sound-pending #scenes{transform:scale(.846);transform-origin:top center}
+#stage.sound-pending #ticker{top:1128px;height:76px}
+#soundButton{position:absolute;left:140px;top:1216px;width:668px;height:124px;z-index:8;display:flex;align-items:center;justify-content:center;gap:18px;padding:10px 32px;
+ border-radius:999px;border:2px solid rgba(101,216,208,.78);background-color:#050a14;
+ background-image:linear-gradient(rgba(5,10,20,.62),rgba(5,10,20,.68)),url("assets/norse/banner_plate.png");background-size:100% 100%;
+ color:var(--txt);font:600 36px/1.12 var(--sans);text-align:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+ box-shadow:0 12px 32px rgba(0,0,0,.45),0 0 24px rgba(101,216,208,.18),inset 0 1px 0 rgba(191,165,255,.22);
+ opacity:0;transition:opacity .45s ease;pointer-events:auto}
+#soundButton svg{width:46px;height:46px;flex:none;color:var(--hl)}
+#soundButton.visible{opacity:1}
+#soundButton:not(.visible){pointer-events:none}
+#soundButton[hidden]{display:none}
+#soundButton:active{background-color:#101c30}
+#soundButton:focus-visible{outline:4px solid var(--hl);outline-offset:4px}
+#soundButton.failed{border-color:rgba(244,199,121,.85);color:#f4c779;font-size:30px}
+@media (max-width:700px){#soundButton{font-size:36px}#soundButton.failed{font-size:30px}}
 @media (prefers-reduced-motion:reduce){#norseTree video,#norseGlow video{display:none}}
 </style>
 </head>
@@ -296,6 +314,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
  <div class="norse-layer" id="norseNest" aria-hidden="true"><img src="assets/norse/nest_front.png" alt=""></div>
 <div class="norse-layer" id="norseFrame" aria-hidden="true"><img src="assets/norse/frame_border.png" alt=""></div>
  <div class="norse-layer" id="norseGlow" aria-hidden="true"><video muted playsinline webkit-playsinline loop preload="auto" disablepictureinpicture></video></div>
+ <button id="soundButton" type="button" hidden aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg><span id="soundLabel">Tap to turn on sound</span></button>
  <div id="guides"><div style="left:0;top:0;width:1080px;height:192px">TOP 10% · LIVE header</div><div style="left:918px;top:192px;width:162px;height:1152px"><span style="writing-mode:vertical-rl">RIGHT 15% · buttons</span></div><div style="left:0;top:1344px;width:1080px;height:576px">BOTTOM 30% · comments &amp; gifts</div><div class="safe" style="left:40px;top:196px;width:874px;height:1144px">safe area</div></div>
 </div>
 <script>
@@ -864,6 +883,7 @@ const RavenAudio=(()=>{
  const selected=Q.get("music");
  const track=Object.prototype.hasOwnProperty.call(tracks,selected||"")?tracks[selected]:null;
  const sounds={trade_open:"open",target_hit:"target_hit",stop_out:"stop_out"};
+ let musicFailed=false;
  let ctx=null,musicGain=null,musicStarted=false,musicStarting=false,duckTimer=0,currentFx=null;
  const buffers={},played=[];
  const LEVEL=.35,DUCK=.18;
@@ -900,7 +920,7 @@ const RavenAudio=(()=>{
      const b=await load(track);
      const s=ctx.createBufferSource();s.buffer=b;s.loop=true;s.connect(musicGain);s.start();
      musicStarted=true;
-   }catch(e){}
+   }catch(e){musicFailed=true;}
    finally{musicStarting=false;}
  }
  function resume(){
@@ -945,8 +965,94 @@ const RavenAudio=(()=>{
  if(SOUND||track){
    ensure();resume();
    if(ctx&&SOUND)for(const n of Object.values(sounds))load(n).catch(()=>{});
-   const unlock=()=>{ensure();resume();if(ctx&&ctx.state==="running")startMusic();};
+   const btn=document.getElementById("soundButton"),label=document.getElementById("soundLabel");
+   const stage=document.getElementById("stage");
+   const opened=performance.now();
+   let shown=false,hideTimer=0,pending=null,needsConfirm=false,failed=false,confirmed=0;
+   const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+   const ready=()=>!!ctx&&ctx.state==="running"&&(!track||musicStarted);
+   function setFailure(on){
+     failed=on;
+     label.textContent=on?"Sound blocked — check silent switch / volume":"Tap to turn on sound";
+     btn.classList.toggle("failed",on);
+   }
+   function sync(){
+     if(pending)return;
+     if(ready()&&!needsConfirm){
+       if(shown){
+         shown=false;btn.classList.remove("visible");btn.tabIndex=-1;btn.setAttribute("aria-hidden","true");
+         clearTimeout(hideTimer);
+         hideTimer=setTimeout(()=>{btn.hidden=true;stage.classList.remove("sound-pending");setFailure(false);},470);
+       }
+       return;
+     }
+     if(!ready()||failed){
+       // Give permitted autoplay a moment to load music before changing the layout.
+       if(performance.now()-opened<800&&!failed)return;
+       if(ctx&&ctx.state==="running"&&track&&!musicStarted&&musicStarting&&!failed&&performance.now()-opened<5000)return;
+       clearTimeout(hideTimer);
+       if(!shown){
+         shown=true;btn.hidden=false;btn.tabIndex=0;btn.removeAttribute("aria-hidden");
+         stage.classList.add("sound-pending");
+         requestAnimationFrame(()=>requestAnimationFrame(()=>{if(shown)btn.classList.add("visible");}));
+       }
+     }
+   }
+   let gestureTimer=0,lastFailure=0;
+   async function unlock(e){
+     if(!pending&&e.type==="pointerdown"&&(shown||!ctx||ctx.state!=="running")){
+       needsConfirm=true;
+       clearTimeout(gestureTimer);
+       gestureTimer=setTimeout(()=>{if(needsConfirm&&!pending)unlock({type:"click"});},1200);
+     }
+     ensure();resume();
+     // Unlock the separate context used only by generic closing chimes.
+     if(SOUND){
+       try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+         if(actx.state!=="running"){const q=actx.resume();if(q&&q.catch)q.catch(()=>{});}
+       }catch(err){}
+     }
+     if(ctx&&ctx.state==="running")startMusic();
+     if(pending)return pending;
+     const usable=e.type==="touchend"||e.type==="click"||(e.type==="keydown"&&(e.key==="Enter"||e.key===" "||e.key==="Spacebar"));
+     if(!usable)return;
+     clearTimeout(gestureTimer);
+     if(e.type==="keydown"&&e.repeat)return;
+     if(e.type==="click"&&performance.now()-lastFailure<400)return;
+     if(!shown&&!needsConfirm&&!failed){
+       if(ready())return;
+     }
+     if(shown||!ready())needsConfirm=true;
+     if(!needsConfirm)return;
+
+     pending=(async()=>{
+       try{
+         if(!ctx)throw new Error("audio unavailable");
+         const deadline=performance.now()+1800;
+         while(ctx.state!=="running"&&performance.now()<deadline)await sleep(50);
+         if(ctx.state!=="running")throw new Error("audio locked");
+         musicFailed=false;
+         startMusic();
+         const musicDeadline=performance.now()+8000;
+         while(track&&!musicStarted&&!musicFailed&&performance.now()<musicDeadline)await sleep(50);
+         if(track&&!musicStarted)throw new Error("music unavailable");
+         const b=await Promise.race([load("open"),sleep(5000).then(()=>{throw new Error("confirmation unavailable");})]);
+         if(!ready())throw new Error("audio locked");
+         const source=ctx.createBufferSource(),g=ctx.createGain();
+         source.buffer=b;g.gain.value=.22;
+         source.connect(g).connect(ctx.destination);source.start();
+         played.push("confirm_open");confirmed++;
+         needsConfirm=false;setFailure(false);
+       }catch(err){
+         needsConfirm=true;lastFailure=performance.now();setFailure(true);
+       }
+     })();
+     pending.finally(()=>{pending=null;sync();});
+     return pending;
+   }
    for(const ev of ["pointerdown","touchend","keydown","click"])addEventListener(ev,unlock,{passive:true});
+   if(ctx)ctx.addEventListener("statechange",sync);
+   setTimeout(sync,820);setInterval(sync,250);
  }
  return {alert,duck,status(){return {enabled:SOUND,track,context:ctx?ctx.state:null,musicStarted,musicGain:musicGain?musicGain.gain.value:null,played:played.slice()};}};
 })();
