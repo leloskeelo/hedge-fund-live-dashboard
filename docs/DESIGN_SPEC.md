@@ -35,7 +35,7 @@ The dashboard must feel natural and organic, with **no 90-degree angles anywhere
   - Pipeline chips: 2 columns.
 
 ## Visual style and inspiration
-Cinematic midnight: deep navy and indigo shadows, soft teal and violet light, a few warm amber highlights. Resemble mist over dark water through diffuse radial gradients. Panels look like smoked glass, with cool moonlit edges and subtle colored glows. A very faint, static film-grain texture (opacity 3.5%) sits behind the content; dark vignette around the page edges. No images are published.
+Cinematic midnight: deep navy and indigo shadows, soft teal and violet light, a few warm amber highlights. Resemble mist over dark water through diffuse radial gradients. Panels look like smoked glass, with cool moonlit edges and subtle colored glows. A very faint, static film-grain texture (opacity 3.5%) sits behind the content; dark vignette around the page edges. No reference images are published. The approved raven mascot assets in stream mode are the exception.
 
 <!-- LOCAL INSPIRATION START -->
 Inspiration reviewed locally (references kept only in this local copy):
@@ -389,6 +389,109 @@ Smooth crossfade with a gentle 28px upward slide (0.8 s). Order:
 - Detected by diffing snapshots (every 60 s): a position that was not in the previous snapshot = "NEW TRADE: SHORT SOL"; a trade newly in the closed list = result banner. Also detected live: price crossing a stop or a take-profit level of an open position = "STOPPED OUT −$1.12" / "TARGET HIT +$0.42". The first snapshot never triggers alerts, and a live crossing is announced once per position and level.
 - Banner: large rounded glass capsule over the scene area, about 6 s, springy scale-in and fade-out, colored by outcome (teal for new trade, green for profit, red for loss). Scene cycling pauses while a banner shows, then resumes. Queued if several arrive together.
 - Optional soft chime, off by default; `?sound=1` enables it (browsers may keep it silent until the page is clicked once).
+
+### Raven mascot (preview, Dec 30, 2026; written before building)
+
+Status: local preview only, awaiting the owner's approval of screenshots. This subsection applies only when the raven is shown.
+
+**Placement and size**
+- A transparent 220 x 220 px LeloSkeelo raven sits on the right-hand side of the equity hero: x 680-900, y 310-530. A soft, circular teal-to-violet glow sits behind it, inside the same box. No frame, no background box, no pointer interaction; the mascot is decorative (`aria-hidden`).
+- The hero narrows to x 48-668 (620 px wide), leaving a 12 px gap. Its text stays fully inside the hero: padding 18px 30px, label 22px, equity up to 110px (reduced automatically if a wider value appears), and the change, starting balance and amber data-catching-up pill fit within the card. Equity remains the largest number on the page.
+- Why here: the hero row is already 256 px tall, so the raven fits without shortening anything. All six scenes keep their full height and width, especially the four open-trade cards. A 220 px slot above the ticker would take more than a third of the scene height. The raven stays in one place across every scene, and the equity is still the first thing read from the left.
+- `?raven=0` hides the raven and restores the original full-width hero and its original typography. It does not load mascot images or videos.
+
+**Safe zones and layering**
+- The entire 220 x 220 box, including wings, glow and sparkles, is clipped to that box. It lies inside the key content area x 48-900, y 204-1332: below the top 10% (y 192), left of the right 15% (x 918), and above the bottom 30% (y 1344).
+- It does not overlap the header, hero, scenes, alert banner or ticker. Alert banners remain over the scene area. Guides stay above the raven so `?guides=1` can verify it.
+- Desktop / LIVE Studio (1080 x 1920): 220 x 220 px. At 540 x 960 it is 110 x 110 px. On a 390 x 844 phone the whole canvas scales uniformly, so the raven is about 79 x 79 CSS px and keeps the same relative position.
+
+**States**
+- Default: transparent WebM `idle`, looping.
+- Each alert, at the moment its banner appears: new paper trade plays `trade_open` (1.8 s); target hit plays `target_hit` (2.0 s); stopped out plays `stop_out` (1.8 s). Each plays once. Queued alerts trigger their reaction only when their own banner starts.
+- Other closures: closed in profit uses `target_hit`; a generic position close with no known result plays no reaction and keeps its original soft chime.
+- `thinking` loops throughout the "How it works" scene. A reaction interrupts thinking, and after any reaction the raven returns to thinking if "How it works" is showing, otherwise idle.
+- Double-buffer the videos so switching does not flash an empty frame. Pause inactive videos.
+
+**Sound**
+- Silent by default. With `?sound=1`, each alert plays its matching MP3 once (`open`, `target_hit`, `stop_out`) instead of the previous synthesized chime, so the two do not overlap. A generic neutral close keeps the previous soft chime. Videos themselves are always muted.
+- With `?raven=0&sound=1`, alert sounds still play, since the mascot and sound are independent.
+- `?music=midnight` or `?music=highway` loops the selected background track independently of `?sound=1`, at volume 0.35 (the tracks are already mixed low), and ducks to 0.18 during an event sound. No music is downloaded unless requested. Unknown values are ignored.
+- If the browser blocks autoplay, keep the page visual and retry on the first click, tap or key press; do not show pop-up controls on stream and do not play a stale alert later. Audio errors never block alerts.
+- LIVE Studio / OBS: open the page in the browser-source or web source and enable that source's option to capture or control audio (in LIVE Studio, check the source properties and the audio mixer; in OBS, "Control audio via OBS"). If audio is still blocked, click the page once in an interactive view. Test with a private preview before going live.
+
+**Fallbacks**
+- Use compressed VP9 alpha WebM in Chrome, Edge and Firefox. Detect Safari and all iOS/iPadOS browsers first and use transparent PNG frames there, because Safari does not reliably preserve WebM alpha.
+- Check the decoded WebM's corner pixel for transparency. If WebM fails, cannot play, or is opaque, switch to the PNG sequence drawn on a transparent canvas.
+- PNG fallback: 220 x 220, 15 fps palette PNG frames, packed into one sprite sheet per animation (five sheets total, to make publishing easier), loaded only on browsers that need them. If a reaction cannot load, use the static idle frame; if that also fails, hide the raven. Never ship or display the opaque MP4.
+- `prefers-reduced-motion`: show a static transparent idle PNG only, with no animation in any scene or alert, and no extra CSS motion. Respond to changes in this preference while the page is open. Opt-in audio still works.
+- Assets live in `assets/raven/` and are served from the same origin. WAV and MP4 originals are not published.
+
+**Small fixes to existing layout issues**
+- The header's paper-trading disclaimer previously overlapped the top of the hero. When the raven is shown, put the LeloSkeelo wordmark and handle on one row and reduce the disclaimer pill's vertical padding so both header rows fit above the hero.
+- In mobile browser emulation, the unscaled 1080 px canvas expanded the mobile layout viewport and zoomed into the page. Fix the stage to the viewport (`position:fixed`) in both raven and hidden-raven modes, so the whole canvas fits a phone.
+- With the raven shown, the amber data-catching-up pill moves to the top right of the hero, beside the equity label.
+
+**Demo and query parameters**
+- `?demo=alerts` queues three locally simulated alerts after the first load: new trade, target hit, stopped out. Each banner is labeled DEMO and uses the normal alert queue, reactions and opt-in sounds. Runs once per page load and never changes data or trading state. Combine with `?scene=4` to test a reaction during thinking.
+- Query parameters add: `?raven=0`, `?music=midnight`, `?music=highway`, `?demo=alerts`.
+
+### Norse theme (preview, Dec 30, 2026; written before building)
+
+Status: local preview only, awaiting the owner's approval. Starts from the raven preview and keeps its header-overlap and mobile-zoom fixes. The "Raven mascot" subsection still applies except where this one changes it.
+
+**Owner rules for this theme**
+- No runes or symbols anywhere. Raven/crow heads are allowed. Every texture is inspected visually before use; any texture with runes or symbols is skipped or cropped, and reported.
+- Numbers stay clearly readable. Panels get a dark, mostly opaque backing so the tree and stone never show through the numbers.
+- TikTok safe zones still apply to key numbers and text. Decorative tree, nest and frame may extend into the unsafe zones but must not hide content.
+- No 90-degree angles in UI elements.
+
+**Layer order, back to front**
+1. `textures/bg_texture.png` (stone and ash-wood), full canvas, replacing the gradient background.
+2. Tree: `tree/tree_sway.webm` (transparent, looping). `tree/tree_bg.png` underneath as the still fallback, and alone under reduced motion or if the video fails.
+3. Crow, perched in the nest.
+4. `tree/nest_front.png`, the front rim of the nest, over the crow's legs.
+5. Panels, banners and text (the existing header, hero, scenes, ticker and alerts, restyled).
+6. `textures/frame_border.png`, with its two raven-head corners.
+7. `textures/glow_veins.webm` on top, optional, at low opacity (about 0.45) so it never sits over numbers at full strength. Hidden under reduced motion or if it fails. Never use the MP4 versions, which have an opaque background.
+
+**Crow in the nest**
+- Moved perch (approved for the local preview): the tree, including its animation and still fallback, both parts of the nest, and the crow are shifted 100 px left and 10 px down from the asset README positions. Nest center is (746, 402). Crow remains scaled 0.62 (317 x 317 px), top-left (574, 157). The background texture, frame and frame glow stay in place.
+- A small static strip behind the tree continues the original trunk to the right edge, so moving the tree does not leave a straight cut in the trunk.
+- On desktop and phone the whole canvas scales together, so these canvas coordinates stay the same. Every crow state, including target-hit wings and sparkles, must remain between y 192 and y 1344 and left of x 918.
+- The equity card spans x 48–585 (537 px wide), with slightly reduced side padding to preserve the equity font size. Its value, change, starting balance and data-catching-up notice must remain inside the rounded card. The card must not cover the crow or the nest. `?raven=0` keeps its existing behavior of restoring the full-width equity card.
+- The idle loop wanders across its canvas, so it is not used while perched. Between reactions the crow shows static idle frame 0. Reactions (`trade_open`, `target_hit`, `stop_out`) play once on their alert and return to the still. `thinking` loops during "How it works"; it stays in place.
+- Under reduced motion the crow is always the static idle frame.
+- `?raven=0` hides the crow; the nest and tree stay.
+- Verify the moved perch with `?guides=1` at 1080 x 1920 and 390 x 844.
+
+**Restyle**
+- Hero, desk cards, trade cards, mover rows, pipeline steps, scoreboard tiles, closed-trade rows, chart box and ticker use `panel_card.png` as a stretched background (rounded corners preserved) over a dark fill of about 92% opacity.
+- Alert banner uses `banner_plate.png` the same way, with the outcome color as a soft outer glow.
+- `divider.png` may be used as a decorative separator only where it does not cross text.
+- Text colors unchanged; muted text stays readable on the dark panel fill.
+
+
+**Built notes (Dec 30, 2026, local preview)**
+- All supplied textures were inspected. None contain runes or symbols. The knotwork bands are interlaced braid patterns, and the frame corners are the approved raven heads. No texture was skipped. `divider.png` is included but not placed, because there is no gap between sections where it would not crowd text.
+- Between reactions the crow is static idle frame 0. `thinking` loops on How it works. The wandering idle loop is not shipped.
+- Panels use `panel_card.png` over a near-opaque dark fill (#050a14). The alert uses `banner_plate.png` the same way.
+- Glow veins are drawn at 42% opacity with screen blending.
+- The original perch put the crow's beak and target-hit wings into TikTok's unsafe zones. The moved perch above replaces it.
+- Moved-perch measurements across all WebM and PNG fallback frames, including sparkles (alpha ≥ 16/255). Safe area: top y 192, right x 918, bottom y 1344. Equity card right edge: x 585.
+
+| State | x range | y range | Clearance to top | Clearance to right | Clearance to bottom | Clearance to equity card |
+|---|---|---|---|---|---|---|
+| idle | 656.6–834.0 | 266.0–436.9 | 74.0 | 84.0 | 907.1 | 71.6 |
+| trade_open | 655.0–844.0 | 262.0–437.0 | 70.0 | 74.0 | 907.0 | 70.0 |
+| target_hit | 588.0–883.0 | 194.0–468.2 | 2.0 | 35.0 | 875.8 | 3.0 |
+| stop_out | 648.0–835.0 | 258.0–436.9 | 66.0 | 83.0 | 907.1 | 63.0 |
+| thinking | 654.0–837.0 | 263.0–437.0 | 71.0 | 81.0 | 907.0 | 69.0 |
+
+- Current equity (about $1,103) renders at 98 px on the 1080 px canvas, previously 110 px; about 35.4 px on a 390 px-wide phone. Side padding is 24 px. It remains larger than the 84 px desk values.
+- During target hit, a few small sparkles reach the area behind the clock and the disclaimer pill; the crow's head stays below the clock.
+
+**Kept behaviors**
+Reactions and sounds on alerts, thinking on How it works, `?sound=1`, `?music=`, `?raven=0`, `?demo=alerts`, reduced motion, and the Safari PNG fallback, now using the new crow frames.
 
 ### Query parameters
 - `?scene=N` (1-6) pins one scene. `?speed=seconds` sets scene length (minimum 3). `?guides=1` shows safe-zone guides. `?sound=1` enables the chime.
