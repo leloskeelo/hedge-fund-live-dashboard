@@ -13,6 +13,7 @@ Written Dec 30, 2026, before the visual redesign of `index.html`. The feed-label
 The dashboard must feel natural and organic, with **no 90-degree angles anywhere**. Every panel, card, chip, button, badge, table container, input, and chart frame has generous rounded corners. Prefer flowing shapes: soft blob and gradient backgrounds, curved section dividers, and gently asymmetric corners. Charts and sparklines use smooth curved lines (monotone/Bezier), never stepped or jagged, with rounded line caps and joins and gradient fills. Avoid hard horizontal rules; separate content with spacing or soft fades. Keep readability and contrast high. This rule overrides any other style detail in this spec.
 
 ## Layout grid
+- Current page order is defined by the later "Your trades" section (Dec 30, 2026), which takes precedence.
 - Page content max width 1600px, centered, 24px side padding on desktop.
 - **Desktop (≥1200px):** two equal desk columns, 20px gap, top-aligned. Each desk is one glass panel.
   - Desk title row.
@@ -285,3 +286,63 @@ Purpose: make old desk snapshots, old desk feeds and paused browser prices obvio
 ### Desktop and mobile
 - Desktop (1400px): banner spans the content width, with the warning and supporting line stacked.
 - Mobile (390px): banner has 12px side margins, 12px 16px padding, 22px 18px 22px 18px corners and 13px main text. Header metadata and pills wrap onto additional rows. Desk badges may wrap their text while keeping rounded corners. No horizontal scrolling.
+
+## Your trades (added Dec 30, 2026, before building)
+This section supersedes earlier placement notes. The owner usually views the dashboard on a phone, so this is phone-first. "Your trades" is the first panel directly under the header: (1) combined total equity hero, with each desk's status beneath it; (2) active trades. With the normal snapshot (four open positions), the summary and active trades must be visible without scrolling on a 390×844 phone and a 1400×1000 desktop. The existing stale-data banner, when present, moves directly below this panel so it remains visible as a warning without displacing trade status. It is still the same banner with the same thresholds.
+
+### Order of the whole page
+Trading dashboards put current money and open exposure first, then risk, then broad market context, then detail for a chosen market, and finally history and reference data. This follows common brokerage and trading-terminal hierarchy.
+1. **Total equity and desk status** — answers immediately how much the paper fund has and how each desk is doing.
+2. **Active trades** — shows live profit/loss and how close each trade is to its stop or target; today's closed trades follow them.
+3. **Risk dials** — shows how close each desk is to its drawdown and trading limits before looking for new opportunities.
+4. **Market heatmap** — shows what's hot and where all watched markets are moving over the last hour.
+5. **Candlestick chart and order book** — gives detail and buying/selling depth for the market selected above.
+6. **Pipeline feed** — explains recent ideas, approvals and kills, which may lead to the next trade.
+7. **Equity curves** — shows performance history over the current run, with recent closed-trade history alongside.
+8. **Price tables and Coinbase/Robinhood reference checks** — detailed quotes, sources and cross-checks for verification; remaining desk details and pipeline counts follow here.
+9. **Footer** — explains data sources, colors, timing and the paper-only notice.
+
+Every section gets one short muted subtitle explaining why it matters. Risk dials, equity curves and price tables move out of the lower desk panels into their own full-width sections; no data or control is removed or duplicated. Each of these new sections shows the desks side by side on desktop (≥1200px) and stacked on tablet and phone, preserving element ids. The lower desk-details panels keep their existing run information, open-position table and pipeline counts, placed after the price tables.
+
+### Visual style and typography
+- Use the artwork palette: background #040812, text #f1f0e8, muted #acb9cb, green #6ce5b5, red #ff8190, amber #f4c779, Hyperliquid teal #65d8d0, Alpaca/US violet #bfa5ff. A future desk uses amber.
+- Smoked-glass outer panel, asymmetric corners 28px 24px 28px 24px. Inner cards 22px 18px 22px 18px; pills and progress bars fully rounded. No square corners or hard divider lines. Soft radial washes, no flashing.
+- Inter for labels and headings; JetBrains Mono with tabular numbers for money and prices. Text contrast at least 4.5:1. Signs and words accompany color.
+
+### Total and desk summaries
+- Intro label "Your trades" with a small price-status pill (live prices, or snapshot/fallback when any open position lacks a fresh live price). Subtitle: "Where your paper money stands right now".
+- **Combined hero:** sum of every desk in snapshot `desks` (currently Hyperliquid $100 and Alpaca/US $1,000, combined start $1,100). Big total equity, signed dollar change and percentage change versus the summed starting balances. Percentage = total change / total start. Also show combined starting balance.
+- **Desk cards beneath:** generated from snapshot `desks` in order, so an additional desk appears automatically. Each has a desk-colored organic dot and name, equity, starting balance, signed dollar and percent change, open-trades count, total open P&L, today's realized P&L, total open risk in dollars, and feed status. Halted desks show a red HALTED label.
+- Equity = the desk's realized balance plus live open P&L, matching the existing desk panels; fallback to snapshot equity if balance is missing. Equity and P&L update with the existing 8-second browser price feed.
+- Today's realized P&L is the sum of that desk's `trades` closed on the current calendar day in America/Chicago. It is labeled "Today closed" on desktop; fees and partial exits on still-open trades are reflected in equity. The snapshot builder adds a per-desk daily closed-trade total computed from all closed trades, so the existing 40-trade public history limit cannot undercount it. If that field is absent or from another day, fall back to the trade list.
+- Open risk uses the existing desk risk figure (remaining risk), falling back to the sum of position `riskUsd`.
+- Feed status reuses the existing snapshot feed assessment: green "Feed OK at snapshot", red gap or stale warning.
+
+### Active trade cards
+- One rounded button per open position, in desk order. Desk accent appears as a soft corner glow, a small organic dot and the desk name (abbreviated HL or US on phones). Headline: market and a LONG/SHORT pill on the left; live P&L in dollars and R on the right.
+- Price: use the same desk+market from the existing live browser feed, refreshed every 8 seconds. If unavailable, stale or older than the existing live limit, use that position's snapshot `mark` and label the price "Snapshot". A closed stock market's last quote may still be used, labeled "Last". Never substitute another venue's proxy price into P&L.
+- P&L = (price − entry) × remaining quantity × (+1 long / −1 short). R = directional price move / absolute distance from entry to the fixed stop. Green for profit, red for loss, ivory for zero.
+- Four price fields: Entry, Live (or Snapshot/Last), Stop, Next TP. Next TP is the first remaining unfilled target in `tps`.
+- A small rounded progress bar runs from Stop (left) to the final remaining target (right), for both longs and shorts. Tick marks show entry and the next target. A round marker shows the current price, clamped to the ends. Below it, label Stop, entry and final target on desktop; phone uses a compact bar.
+- Footer: distance to stop as a percentage of current price, and time open from `openedMs` (fallback `openedCt`). Amber warning, taking precedence over green/red, when the remaining distance to stop is 25% or less of the original entry-to-stop distance, including prices already beyond the stop. Show the words "Near stop" as well.
+- One truncated line under each card: **Why this trade:** signal score S, GUARD expected value E and JUDGE's PASS reason, taken from that desk's ledger for the same market at or before the position opened, within the current run. The builder adds optional sanitized `why`, limited to 220 characters. Omit the line if no matching ledger information exists. Full published text is available as a tooltip and to assistive technology.
+- Click, tap, Enter or Space on a card selects that position's desk and market in both the existing candlestick chart and order book, and scrolls to the chart. Periodic updates preserve keyboard focus.
+
+### Closed trades and empty states
+- Each desk without open positions shows a compact rounded empty state naming the desk: "No open trades — watching N markets", where N is the length of that desk's market list.
+- Below open positions: "Closed today" and compact chips, newest first, with a desk-colored dot, market, side, WIN/LOSS and signed dollars. If none, show "No closed trades today." Chips wrap; if there are more than 12, show the latest 12 and a note that the rest are in the lower history.
+- Loading state: "Loading your trades…". If the initial snapshot fails, show a short unavailable message.
+
+### Desktop and tablet
+- Desktop (1400px): outer padding 14px 20px. The combined hero spans the width as one horizontal band with a 44px equity number. Desk cards sit directly beneath it in equal columns, with 28px equity numbers. Active trades form a grid of up to four equal cards per row (fewer cards share the row, minimum two columns); more than four wrap onto another row. Empty states sit in a compact row.
+- Tablet (761–1199px): total hero on top, desks two per row, active trades two per row.
+- The complete desktop panel should fit within the top 1100px.
+
+### Mobile (≤760px)
+- The sticky header becomes more compact without removing live status: tighter padding, smaller clock, and the redundant "No real orders…" note is hidden on phones because the PAPER ONLY badge and footer already say this. All timestamps, heartbeat and paused-price warnings remain.
+- Outer panel: 10px padding, 24px 20px 24px 20px corners. The summary always stays at the top. Combined hero: 40px equity number with the change and starting balance beside it.
+- Desk cards: two columns beneath the hero, 25–27px equity numbers; with an odd number of desks the last card spans the row. Everything wraps naturally; no page-wide horizontal scrolling.
+- Active trade cards stack vertically beneath the summaries, full width, with reduced padding and line heights. All fields and the one-line reason remain visible. Empty states and closed-trade chips follow. No horizontal carousel is needed.
+
+### Privacy
+- Paper only and read-only. New builder fields are limited to the sanitized trade explanation and aggregate daily closed P&L. No ids, paths or account data. The existing privacy check remains in force.

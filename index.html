@@ -318,6 +318,194 @@ main.stack{display:flex;flex-direction:column;gap:20px}
 .live-paused{display:inline-block;max-width:100%;padding:2px 10px;border-radius:999px;background:rgba(244,199,121,.14);color:var(--amb);font:600 11px/1.5 var(--sans)}
 .feed-stale{display:inline-block;max-width:100%;padding:3px 12px;border-radius:999px;background:rgba(255,129,144,.14);color:var(--red);font:600 14px/1.35 var(--sans);white-space:normal}
 @media(max-width:760px){.fresh-banner{width:calc(100% - 24px);margin-top:14px;padding:12px 16px;border-radius:22px 18px 22px 18px;gap:10px}.fresh-main{font-size:13px}}
+
+/* ===== Your trades and importance-based page order (Dec 30, 2026) ===== */
+#yourTrades{z-index:1;width:calc(100% - 48px);max-width:1552px;margin:12px auto 0;padding:14px 20px;line-height:1.25}
+#yourTrades *{font-variant-numeric:tabular-nums}
+.yt-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
+.yt-title{display:flex;align-items:baseline;gap:10px;min-width:0;flex-wrap:wrap}
+#yourTrades h2{font-size:18px;line-height:1.2;letter-spacing:-.02em}
+#yourTrades .yt-sub{font-size:12px;color:var(--mut);font-weight:400}
+.yt-status{border-radius:999px;padding:3px 10px;background:rgba(108,229,181,.12);color:var(--grn);font-size:11px;font-weight:600;white-space:nowrap}
+.yt-status.fallback{background:rgba(244,199,121,.13);color:var(--amb)}
+.yt-total{display:flex;align-items:center;gap:8px 24px;flex-wrap:wrap;padding:10px 20px;border-radius:24px 20px 24px 20px;
+ background:radial-gradient(ellipse at 0% 0%,rgba(101,216,208,.20),transparent 55%),radial-gradient(ellipse at 100% 100%,rgba(191,165,255,.20),transparent 55%),rgba(4,8,18,.65);
+ border:1px solid rgba(145,177,210,.20)}
+.yt-total-label{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.07em}
+.yt-big{font:700 44px/1.05 var(--mono);letter-spacing:-.055em;color:var(--txt)}
+.yt-total-change{display:flex;flex-direction:column;gap:4px}
+.yt-total-change b{font:600 20px/1.15 var(--mono);letter-spacing:-.035em}
+.yt-start{color:var(--mut);font-size:12px}
+.yt-desks{display:grid;grid-template-columns:repeat(var(--yt-desks,2),minmax(0,1fr));gap:12px;margin-top:10px}
+.yt-desk,.yt-card,.yt-empty,.yt-chip,.yt-moved{--accent:var(--hl);--accent-rgb:101,216,208}
+.yt-us{--accent:var(--us)!important;--accent-rgb:191,165,255!important}
+.yt-other{--accent:var(--amb)!important;--accent-rgb:244,199,121!important}
+.yt-desk{min-width:0;padding:10px 14px;border-radius:22px 18px 22px 18px;border:1px solid rgba(var(--accent-rgb),.30);
+ background:radial-gradient(ellipse at 0% 0%,rgba(var(--accent-rgb),.13),transparent 65%),rgba(255,255,255,.025)}
+.yt-name{display:flex;align-items:center;gap:6px;color:var(--accent);font-size:13px;font-weight:700;min-width:0}
+.yt-dot{display:inline-block;flex:none;width:8px;height:8px;border-radius:65% 35% 60% 40%;background:var(--accent);box-shadow:0 0 9px rgba(var(--accent-rgb),.6)}
+.yt-name .yt-start{margin-left:auto;font-weight:400;font-size:11px;text-align:right}
+.yt-equity-row{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 12px;margin:5px 0 6px}
+.yt-equity{font:600 28px/1.08 var(--mono);letter-spacing:-.045em;color:var(--txt)}
+.yt-change{font:600 13px/1.2 var(--mono);letter-spacing:-.03em}
+.yt-metrics{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--mut);font-size:11.5px;line-height:1.35}
+.yt-metrics b{font-family:var(--mono);font-weight:600;color:var(--txt)}
+.yt-metrics b.up,.yt-chip .up{color:var(--grn)}.yt-metrics b.down,.yt-chip .down{color:var(--red)}
+.yt-feed{color:var(--grn)}.yt-feed.bad{color:var(--red)}
+.yt-active-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:12px 0 7px}
+.yt-active-head strong{font-size:13px;color:var(--txt)}
+.yt-grid{display:grid;grid-template-columns:repeat(var(--yt-cols,4),minmax(0,1fr));gap:12px}
+.yt-card{--tone:var(--txt);--tone-rgb:241,240,232;display:flex;flex-direction:column;gap:7px;width:100%;min-width:0;margin:0;padding:11px 13px;
+ text-align:left;font-family:var(--sans);color:var(--txt);cursor:pointer;line-height:1.2;border-radius:22px 18px 22px 18px;
+ border:1px solid rgba(var(--tone-rgb),.30);background:radial-gradient(ellipse at 0% 0%,rgba(var(--accent-rgb),.17),transparent 55%),linear-gradient(160deg,rgba(18,34,57,.8),rgba(4,8,18,.85));
+ transition:transform 160ms ease,box-shadow 160ms ease}
+.yt-card.profit{--tone:var(--grn);--tone-rgb:108,229,181}
+.yt-card.loss{--tone:var(--red);--tone-rgb:255,129,144}
+.yt-card.near{--tone:var(--amb);--tone-rgb:244,199,121;border-color:var(--amb);box-shadow:0 0 18px rgba(244,199,121,.13)}
+.yt-card:hover{transform:translateY(-1px);box-shadow:0 6px 22px rgba(var(--accent-rgb),.18)}
+.yt-card-top{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%}
+.yt-market-wrap{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
+.yt-market{font-size:16px;font-weight:700;letter-spacing:-.02em;overflow-wrap:anywhere}
+.yt-side{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.04em;background:rgba(var(--accent-rgb),.16);color:var(--accent)}
+.yt-pnl{text-align:right;color:var(--tone);white-space:nowrap;font-family:var(--mono);flex:none}
+.yt-pnl b{font-size:18px;font-weight:700;letter-spacing:-.04em}
+.yt-pnl span{display:block;font-size:11px;font-weight:600;margin-top:1px}
+.yt-card-desk{display:flex;align-items:center;gap:6px;color:var(--accent);font-size:11px;font-weight:600;margin-top:-4px}
+.yt-levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;width:100%}
+.yt-levels span{display:block;min-width:0}
+.yt-levels small{display:block;color:var(--mut);font-size:10.5px;line-height:1.2;margin-bottom:2px}
+.yt-levels b{display:block;font:500 12px/1.25 var(--mono);letter-spacing:-.045em;overflow-wrap:anywhere}
+.yt-track{position:relative;height:6px;width:100%;border-radius:999px;background:linear-gradient(90deg,rgba(255,129,144,.65),rgba(244,199,121,.38) 28%,rgba(108,229,181,.7));margin:3px 0 0}
+.yt-tick{position:absolute;top:-2px;width:2px;height:10px;border-radius:999px;background:rgba(241,240,232,.8);transform:translateX(-50%)}
+.yt-marker{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;transform:translate(-50%,-50%);background:var(--tone);border:2px solid var(--bg);box-shadow:0 0 8px var(--tone)}
+.yt-ends{display:flex;justify-content:space-between;gap:6px;width:100%;color:var(--mut);font-size:10px;margin-top:-4px}
+.yt-card-foot{display:flex;justify-content:space-between;align-items:center;gap:5px;width:100%;font-size:11px;color:var(--mut)}
+.yt-distance{color:var(--tone);font-weight:600}
+.yt-why{display:block;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mut);font-size:11px;line-height:1.35;padding-top:1px}
+.yt-why b{color:var(--txt);font-weight:600}
+.yt-empty{margin-top:8px;padding:6px 12px;border-radius:999px;border:1px dashed rgba(var(--accent-rgb),.35);color:var(--mut);font-size:12px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.yt-empties{display:flex;flex-wrap:wrap;gap:0 8px}
+.yt-empty b{color:var(--accent);font-weight:600}
+.yt-closed{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:10px;color:var(--mut);font-size:11.5px}
+.yt-closed>strong{font-weight:600;margin-right:3px}
+.yt-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;flex-wrap:wrap;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.045);border:1px solid rgba(var(--accent-rgb),.25);color:var(--txt);line-height:1.3}
+.yt-loading{color:var(--mut);padding:12px 0}
+#yourTrades[hidden]{display:none}
+#freshBanner.after-trades{margin-top:12px}
+main.stack{align-items:stretch}
+.section-why{margin:2px 0 10px;color:var(--mut);font-size:12px;line-height:1.4;font-weight:400;text-transform:none;letter-spacing:0}
+.yt-moved{min-width:0;padding:12px;border-radius:22px 18px 22px 18px;background:radial-gradient(ellipse at 0% 0%,rgba(var(--accent-rgb),.08),transparent 60%),rgba(4,8,18,.35)}
+.yt-moved>.yt-name{margin-bottom:8px}
+.yt-moved>h3:nth-child(2){margin-top:10px}
+.yt-moved>.eq-heading-first{margin-top:0}
+#pipeline.in-stack,#freshBanner.in-stack{width:100%;max-width:none;margin:0}
+#candles,#book{scroll-margin-top:100px}
+.yt-footer-why{margin:0;color:var(--mut);font-size:12px}
+@media(max-width:1199px){
+ .yt-desks{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .yt-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .yt-desk:last-child:nth-child(odd){grid-column:1/-1}
+}
+@media(max-width:760px){
+ header{top:4px;margin-top:4px;padding:6px 11px;gap:2px}
+ header .brand{width:100%;gap:7px}
+ header h1{font-size:12.5px}
+ header .meta{gap:1px 9px;font-size:10.5px;line-height:1.35}
+ header .clock{padding:1px 7px}
+ header .note{display:none}
+ #yourTrades{width:calc(100% - 16px);margin-top:6px;padding:9px 10px;border-radius:24px 20px 24px 20px}
+ .yt-head{margin-bottom:6px}
+ #yourTrades h2{font-size:16px}
+ .yt-title{gap:0 7px}
+ #yourTrades .yt-sub{font-size:10.5px}
+ .yt-status{font-size:10px;padding:2px 8px}
+ .yt-total{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:1px 12px;padding:7px 12px;border-radius:20px 16px 20px 16px}
+ .yt-total-label{grid-column:1/-1;font-size:10px;letter-spacing:.06em}
+ .yt-big{font-size:38px;line-height:1.05}
+ .yt-total-change{gap:2px}
+ .yt-total-change b{font-size:12.5px;letter-spacing:-.04em;overflow-wrap:anywhere}
+ .yt-total .yt-start{font-size:10.5px}
+ .yt-desks{gap:6px;margin-top:6px}
+ .yt-desk{padding:7px 10px;border-radius:18px 15px 18px 15px}
+ .yt-name{font-size:12px;gap:5px}
+ .yt-name .yt-start{font-size:10px}
+ .yt-equity-row{display:block;margin:3px 0}
+ .yt-equity{display:block;font-size:27px;line-height:1.08}
+ .yt-change{display:block;font-size:11.5px;margin-top:2px}
+ .yt-metrics{display:grid;grid-template-columns:minmax(0,1fr);gap:1px;font-size:10.5px;line-height:1.3}
+ .yt-metrics>span:last-child{grid-column:1/-1}
+ .yt-active-head{margin:8px 0 5px;gap:2px 7px}
+ .yt-active-head strong{font-size:12px}
+ .yt-active-head .yt-sub{font-size:10.5px}
+ .yt-grid{grid-template-columns:minmax(0,1fr);gap:5px}
+ .yt-card{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;padding:6px 11px;border-radius:18px 15px 18px 15px}
+ .yt-card-top{min-height:19px}
+ .yt-market{font-size:14px}
+ .yt-side{font-size:9px;padding:1px 6px}
+ .yt-pnl{display:flex;align-items:baseline;gap:5px}
+ .yt-pnl b{font-size:16px}
+ .yt-pnl span{font-size:11px;margin:0}
+ .yt-card .yt-market-wrap .yt-dot{display:inline-block}
+ .yt-card-desk{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;border-radius:50%}
+ .yt-levels{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+ .yt-levels small{display:inline;font-size:10px;margin:0 2px 0 0}
+ .yt-levels b{display:inline;font-size:10.5px;letter-spacing:-.06em}
+ .yt-track{height:4px;margin:1px 0}
+ .yt-tick{top:-1px;height:6px}
+ .yt-marker{width:9px;height:9px;border-width:1.5px}
+ .yt-ends{display:none}
+ .yt-card-foot{font-size:10.5px;line-height:1.2}
+ .yt-why{font-size:10.5px;line-height:1.25;padding:0}
+ .yt-empty{margin-top:5px;padding:4px 10px;font-size:11px}
+ .yt-closed{margin-top:7px;gap:5px;font-size:11px}
+ .yt-chip{padding:3px 9px}
+ main{padding-top:14px}
+ #freshBanner.after-trades{margin-top:8px;width:calc(100% - 16px)}
+ .yt-moved{padding:9px}
+ #candles,#book{scroll-margin-top:110px}
+}
+@media(max-width:420px){
+ #yourTrades .yt-levels small{display:block;margin:0;font-size:9.5px;line-height:1.1}
+ #yourTrades .yt-levels b{display:block;font-size:10.5px;line-height:1.2}
+}
+@media(max-width:350px){
+ .yt-total{grid-template-columns:minmax(0,1fr)}
+ .yt-big{font-size:34px}
+}
+@media(prefers-reduced-motion:reduce){.yt-card{transition:none}.yt-card:hover{transform:none}}
+
+.page-order{position:relative;z-index:1;max-width:1600px;margin:0 auto;padding:20px 24px 0;display:flex;flex-direction:column;gap:20px;min-width:0}
+.page-order>main{padding:0;width:100%;max-width:none;margin:0}
+@media(max-width:760px){.page-order{padding:14px 12px 0;gap:14px}}
+
+
+/* Compact phone refinement */
+@media(max-width:760px){
+ header{display:grid;grid-template-columns:minmax(0,1fr);padding:5px 10px}
+ header .brand{display:flex;width:100%}
+ header .meta{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:8px;row-gap:1px}
+ header .clock{grid-column:1;grid-row:1;justify-self:start}
+ header .meta>span:nth-of-type(2){grid-column:1/-1;grid-row:3}
+ header #liveTime{white-space:nowrap}
+ header .meta>span:nth-of-type(4){grid-column:2;grid-row:1;justify-self:end}
+ header #heartbeatWrap{grid-column:1/-1;grid-row:4}
+ header #livePaused{grid-column:1/-1;grid-row:5}
+ .yt-metrics{font-size:10.5px;letter-spacing:-.015em}
+ .yt-metrics>span{white-space:nowrap}
+ .yt-big{font-size:40px}
+ .yt-total{column-gap:8px}
+ .yt-name{flex-wrap:wrap;gap:2px 5px}
+}
+@media(max-width:370px){
+ .yt-metrics>span{white-space:normal}
+ .yt-big{font-size:34px}
+}
+.yt-mobile-desk{display:none;color:var(--accent);font-size:10px;font-weight:700}
+@media(max-width:760px){.yt-mobile-desk{display:inline}}
+@media(max-width:760px){
+ .yt-metrics>span{white-space:normal;overflow-wrap:anywhere}
+ .yt-desk{padding-left:8px;padding-right:8px}
+}
 </style>
 </head>
 <body>
@@ -334,7 +522,14 @@ main.stack{display:flex;flex-direction:column;gap:20px}
   <span class="note">No real orders. Prices refresh in your browser every 8 s.</span>
  </div>
 </header>
-<div class="fresh-banner" id="freshBanner" role="status" aria-live="polite" aria-atomic="true" hidden><span class="dot" aria-hidden="true"></span><div><div class="fresh-main" id="freshMain"></div><div class="fresh-sub">This refers to desk balances, positions and history. Browser prices are checked separately.</div></div></div>
+<section class="panel" id="yourTrades" aria-labelledby="ytTitle">
+ <div class="yt-head"><div class="yt-title"><h2 id="ytTitle">Your trades</h2><span class="yt-sub">Where your paper money stands right now</span></div><span class="yt-status" id="ytStatus">Paper only</span></div>
+ <div id="ytSummary"><div class="yt-loading">Loading your trades…</div></div>
+ <div class="yt-grid" id="ytCards"></div>
+ <div class="yt-empties" id="ytEmpty"></div>
+ <div class="yt-closed" id="ytClosed"></div>
+</section>
+<div class="fresh-banner after-trades" id="freshBanner" role="status" aria-live="polite" aria-atomic="true" hidden><span class="dot" aria-hidden="true"></span><div><div class="fresh-main" id="freshMain"></div><div class="fresh-sub">This refers to desk balances, positions and history. Browser prices are checked separately.</div></div></div>
 <main id="desks"><div class="empty">Loading desk snapshot…</div></main>
 <footer>
  <div><span class="dot" style="background:var(--grn)"></span>Live = price fetched by your browser straight from the public market API.
@@ -429,7 +624,7 @@ async function loadSnap(){
     if(!state.built) build();
     render();
   }catch(e){
-    if(!state.snap) document.getElementById("desks").innerHTML = '<div class="empty">Could not load the desk snapshot ('+esc(e.message)+'). Live prices still update.</div>';
+    if(!state.snap) document.getElementById("ytSummary").textContent = "Your trades are unavailable right now. Retrying automatically."; if(!state.snap) document.getElementById("desks").innerHTML = '<div class="empty">Could not load the desk snapshot ('+esc(e.message)+'). Live prices still update.</div>';
   }
 }
 
@@ -911,12 +1106,245 @@ function buildPanels(){
   document.getElementById("bookSrc").addEventListener("click", e=>{ const b = e.target.closest(".tbtn"); if(!b) return; chartState.bookSrc = b.dataset.src; loadBook(); });
   // click a price-table market name selects it too
   desks.addEventListener("click", e=>{ const td = e.target.closest("td.market"); if(!td || !td.closest("table.prices")) return; const sec = td.closest(".desk"); if(!sec) return; selectMarket(sec.id.replace("desk-",""), td.textContent.trim(), true); });
+  reorderLowerSections();
   state.panelsBuilt = true;
   loadCandles(true); loadBook(); scheduleBook();
   chartState.candleTimer = setInterval(()=>{ if(document.visibilityState === "visible") loadCandles(false); }, 30000);
 }
+
+// ---------- Your trades: first panel ----------
+function ytN(v){ if(v==null || v==="") return null; const n=Number(v); return Number.isFinite(n)?n:null; }
+function ytDeskClass(key){ return key==="hl"?"yt-hl":key==="us"?"yt-us":"yt-other"; }
+function ytMoney(v){
+  if(v==null || !Number.isFinite(v)) return "—";
+  const r=Math.round(v*100)/100;
+  return r===0 ? "$0.00" : signed(r);
+}
+function ytTone(v){ if(v==null) return ""; const r=Math.round(v*100)/100; return r>0?"up":r<0?"down":""; }
+function ytPct(v){ if(v==null || !Number.isFinite(v)) return "—"; return pct(Math.abs(v)<0.005?0:v); }
+function ytPrice(v){
+  if(v==null || !Number.isFinite(v)) return "—";
+  if(Math.abs(v)>=1000) return v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+  return px(v);
+}
+function ytDay(ms){
+  const p=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"America/Chicago",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date(ms)).map(x=>[x.type,x.value]));
+  return p.year+"-"+p.month+"-"+p.day;
+}
+function ytDuration(ms){
+  if(ms==null) return "—";
+  const m=Math.max(0,Math.floor(ms/60000));
+  if(m<1) return "<1m";
+  if(m<60) return m+"m";
+  const h=Math.floor(m/60);
+  if(h<24) return h+"h "+(m%60)+"m";
+  return Math.floor(h/24)+"d "+(h%24)+"h";
+}
+function ytHTML(el,html){ if(el && el.__ytHTML!==html){ el.innerHTML=html; el.__ytHTML=html; } }
+function ytPosition(p,d,now){
+  const row=d ? (d.markets||[]).find(m=>m.market===p.market) : null;
+  let q=null;
+  if(d && row) q=deskPrice({...d,feed:d.feed||{}},row);
+  const useLive=!!(q && q.live && !q.stale && q.price>0);
+  const entry=ytN(p.entry), stop=ytN(p.stop), qty=ytN(p.qty);
+  const price=useLive ? q.price : ytN(p.mark);
+  const sgn=p.side==="SHORT"?-1:1;
+  let pnl=(price!=null && entry!=null && qty!=null)?(price-entry)*qty*sgn:ytN(p.upnl);
+  const unit=(entry!=null && stop!=null)?Math.abs(entry-stop):0;
+  let R=null;
+  if(price!=null && entry!=null){
+    if(unit>0) R=(price-entry)*sgn/unit;
+    else if(ytN(p.riskUsd)>0 && pnl!=null) R=pnl/p.riskUsd;
+  }
+  const remaining=(price!=null && stop!=null)?(price-stop)*sgn:null;
+  const near=remaining!=null && unit>0 && remaining<=unit*0.25;
+  const dist=(price!=null && stop!=null && price!==0)?Math.abs(price-stop)/Math.abs(price)*100:null;
+  const tps=(p.tps||[]).map(ytN).filter(x=>x!=null && x>0);
+  const opened=ytN(p.openedMs)||parseCt(p.openedCt);
+  return {p,d,price,entry,stop,qty,sgn,pnl,R,near,remaining,dist,tps,useLive,
+    label:useLive?(q.closed?"Last":"Live"):"Snapshot",
+    time:opened?ytDuration(now-opened):"—"};
+}
+function ytCard(x){
+  const {p,d,price,entry,stop,pnl,R,near,dist,tps}=x;
+  const tone=near?"near":pnl>0.0000001?"profit":pnl< -0.0000001?"loss":"";
+  const name=d?(d.name||d.label||d.key):p.desk;
+  const final=tps.length?tps[tps.length-1]:null;
+  let bar="",ends="";
+  if(stop!=null && final!=null && final!==stop){
+    const at=v=>Math.max(0,Math.min(100,(v-stop)/(final-stop)*100));
+    const ticks=[entry,...(tps.length>1?[tps[0]]:[])].filter(v=>v!=null);
+    bar='<span class="yt-track" aria-hidden="true">'+ticks.map(v=>'<span class="yt-tick" style="left:'+at(v).toFixed(2)+'%"></span>').join("")
+      +(price!=null?'<span class="yt-marker" style="left:3px;left:clamp(6px,'+at(price).toFixed(2)+'%,calc(100% - 6px))"></span>':"")+'</span>';
+    ends='<span class="yt-ends"><span>Stop</span><span>'+(tps.length>1?"Ticks: entry, next TP":"Tick: entry")+'</span><span>Final TP '+ytPrice(final)+'</span></span>';
+  }
+  const levels=[["Entry",entry],[x.label,price],["Stop",stop],["Next TP",tps.length?tps[0]:null]]
+    .map(([l,v])=>'<span><small>'+l+'</small><b>'+ytPrice(v)+'</b></span>').join("");
+  const rText=R==null?"—":(Math.abs(R)<0.005?"0.00":(R>0?"+":"")+R.toFixed(2))+"R";
+  const distance=x.remaining!=null && x.remaining<=0
+    ? "At or beyond stop"
+    : (near?"Near stop · ":"")+(dist==null?"—":dist.toFixed(2)+"%")+" to stop";
+  return '<span class="yt-card-top"><span class="yt-market-wrap"><span class="yt-dot" title="'+esc(name)+'" aria-hidden="true"></span><span class="yt-market">'+esc(p.market)+'</span><span class="yt-side">'+esc(p.side)+'</span><span class="yt-mobile-desk" aria-hidden="true">'+esc(p.desk==="hl"?"HL":p.desk==="us"?"US":name)+'</span></span>'
+    +'<span class="yt-pnl"><b>'+ytMoney(pnl)+'</b><span>'+rText+'</span></span></span>'
+    +'<span class="yt-card-desk">'+esc(name)+'</span>'
+    +'<span class="yt-levels">'+levels+'</span>'+bar+ends
+    +'<span class="yt-card-foot"><span class="yt-distance">'+distance+'</span><span>Open '+esc(x.time)+'</span></span>'
+    +(p.why?'<span class="yt-why" title="'+esc(p.why)+'"><b>Why this trade:</b> '+esc(p.why)+'</span>':'');
+}
+function renderYourTrades(){
+  const s=state.snap, root=document.getElementById("yourTrades");
+  if(!s || !root) return;
+  const now=Date.now(), desks=s.desks||[], positions=s.positions||[], trades=s.trades||[];
+  const today=ytDay(now);
+  const isToday=t=>String(t.closedCt||"").slice(0,10)===today;
+  const all=[];
+  const summaries=desks.map(d=>{
+    const xs=positions.filter(p=>p.desk===d.key).map(p=>ytPosition(p,d,now));
+    all.push(...xs);
+    const open=xs.reduce((a,x)=>a+(x.pnl||0),0);
+    const start=ytN(d.start), balance=ytN(d.balance), saved=ytN(d.equity);
+    let equity;
+    if(balance!=null && xs.every(x=>x.pnl!=null)) equity=balance+open;
+    else equity=saved!=null?saved:balance;
+    const closed=trades.filter(t=>t.desk===d.key && isToday(t));
+    const daily=d.dailyClosed && d.dailyClosed.day===today && ytN(d.dailyClosed.pnl)!=null
+      ? Number(d.dailyClosed.pnl) : closed.reduce((a,t)=>a+(ytN(t.pnl)||0),0);
+    const risk=d.risk && ytN(d.risk.openRiskUsd)!=null ? Number(d.risk.openRiskUsd)
+      : xs.reduce((a,x)=>a+(ytN(x.p.riskUsd)||0),0);
+    return {d,xs,open,start,equity,daily,risk,change:equity!=null&&start!=null?equity-start:null};
+  });
+  const equity=summaries.reduce((a,x)=>a+(x.equity||0),0);
+  const start=summaries.reduce((a,x)=>a+(x.start||0),0);
+  const change=equity-start;
+  const status=document.getElementById("ytStatus");
+  const fallback=all.filter(x=>!x.useLive).length;
+  const anyLive=all.some(x=>x.useLive) || (!all.length && !!state.lastLiveOk);
+  status.textContent=all.length?(fallback?(fallback===all.length?"Snapshot prices":fallback+" from snapshot"):"Live prices"):(anyLive?"Live prices":"Snapshot data");
+  status.classList.toggle("fallback",all.length?fallback>0:!anyLive);
+
+  let html='<div class="yt-total"><div class="yt-total-label">Total combined equity · '+desks.length+(desks.length===1?' desk':' desks')+'</div>'
+    +'<div class="yt-big" id="ytTotal">'+money(equity)+'</div><div class="yt-total-change"><b class="'+ytTone(change)+'">'+ytMoney(change)+' ('+ytPct(start?change/start*100:null)+')</b>'
+    +'<span class="yt-start">Started with '+money(start)+'</span></div></div>';
+
+  html+='<div class="yt-desks" style="--yt-desks:'+Math.max(1,desks.length)+'">'+summaries.map(x=>{
+    const d=x.d, f=deskFeedInfo(d,s);
+    const ok=!f.stale && f.diff!=null && f.diff<3*60e3;
+    const feed=f.stale?"Feed stale at snapshot":ok?"Feed OK at snapshot":"Feed gap "+age(f.diff)+" at snapshot";
+    return '<div class="yt-desk '+ytDeskClass(d.key)+'" data-desk="'+esc(d.key)+'">'
+      +'<div class="yt-name"><span class="yt-dot" aria-hidden="true"></span>'+esc(d.name||d.label||d.key)+(d.halted?'<span class="down">HALTED</span>':'')+'<span class="yt-start">from '+money(x.start,x.start!=null&&Number.isInteger(x.start)?0:2)+'</span></div>'
+      +'<div class="yt-equity-row"><span class="yt-equity">'+money(x.equity)+'</span><span class="yt-change '+ytTone(x.change)+'">'+ytMoney(x.change)+' ('+ytPct(x.change!=null&&x.start?x.change/x.start*100:null)+')</span></div>'
+      +'<div class="yt-metrics"><span><b>'+x.xs.length+'</b> open · P&amp;L <b class="'+ytTone(x.open)+'">'+ytMoney(x.open)+'</b></span>'
+      +'<span title="Realized profit or loss of trades closed today, Central Time">Today <b class="'+ytTone(x.daily)+'">'+ytMoney(x.daily)+'</b> · Risk <b>'+money(x.risk)+'</b></span>'
+      +'<span class="yt-feed '+(ok?"":"bad")+'">'+esc(feed)+'</span></div></div>';
+  }).join("")+'</div>';
+
+  html+='<div class="yt-active-head"><strong>Active trades · '+all.length+'</strong><span class="yt-sub">See your live profit and risk. Select a trade to open its chart and order book.</span></div>';
+  // Render summaries and cards separately so periodic updates preserve button focus.
+  ytHTML(document.getElementById("ytSummary"),html);
+  const grid=document.getElementById("ytCards");
+  grid.style.setProperty("--yt-cols",String(Math.min(4,Math.max(1,all.length))));
+  const keys=all.map((x,i)=>x.p.desk+"|"+x.p.market+"|"+i);
+  const existing=new Map(Array.from(grid.children).map(el=>[el.dataset.key,el]));
+  all.forEach((x,i)=>{
+    const key=keys[i];
+    let b=existing.get(key);
+    if(!b){ b=document.createElement("button"); b.type="button"; b.dataset.key=key; }
+    const tone=x.near?"near":x.pnl>0?"profit":x.pnl<0?"loss":"";
+    b.className="yt-card "+ytDeskClass(x.p.desk)+" "+tone;
+    b.dataset.desk=x.p.desk; b.dataset.market=x.p.market;
+    b.title="Open "+x.p.market+" in the candlestick chart and order book";
+    ytHTML(b,ytCard(x));
+    if(grid.children[i]!==b) grid.insertBefore(b,grid.children[i]||null);
+    existing.delete(key);
+  });
+  for(const el of existing.values()) el.remove();
+
+  const empty=summaries.filter(x=>!x.xs.length).map(x=>'<div class="yt-empty '+ytDeskClass(x.d.key)+'"><span class="yt-dot" aria-hidden="true"></span><b>'+esc(x.d.name||x.d.label||x.d.key)+'</b><span>No open trades — watching '+(x.d.markets||[]).length+' markets</span></div>').join("");
+  ytHTML(document.getElementById("ytEmpty"),empty);
+
+  const closed=trades.filter(isToday).slice().sort((a,b)=>String(b.closedCt).localeCompare(String(a.closedCt)));
+  const chips=closed.slice(0,12).map(t=>{
+    const d=desks.find(d=>d.key===t.desk), result=t.result||(t.pnl>0?"WIN":"LOSS");
+    return '<span class="yt-chip '+ytDeskClass(t.desk)+'" title="'+esc((d?(d.name||d.label):t.desk)+" · closed "+t.closedCt)+'"><span class="yt-dot" aria-hidden="true"></span><b>'+esc(t.market)+'</b><span>'+esc(t.side)+'</span><b class="'+(result==="WIN"?"up":"down")+'">'+esc(result)+'</b><b class="'+ytTone(ytN(t.pnl))+'">'+ytMoney(ytN(t.pnl))+'</b></span>';
+  }).join("");
+  ytHTML(document.getElementById("ytClosed"),'<strong>Closed today</strong>'+(chips||'<span>No closed trades today.</span>')+(closed.length>12?'<span>+'+(closed.length-12)+' more in recent closed trades</span>':''));
+}
+
+// ---------- lower sections, ordered by importance ----------
+function reorderLowerSections(){
+  const main=document.getElementById("desks");
+  const make=(id,title,why)=>{
+    const el=document.createElement("section"); el.className="panel"; el.id=id;
+    el.setAttribute("aria-labelledby",id+"-title");
+    el.innerHTML='<h3 id="'+id+'-title">'+title+'</h3><div class="section-why">'+why+'</div><div class="deskgrid"></div>';
+    return el;
+  };
+  const risk=make("riskSection","Risk dials","How close each desk is to its drawdown and trading limits.");
+  const curves=make("curvesSection","Equity curves","How each desk has performed during its current paper run.");
+  const prices=make("pricesSection","Prices and reference checks","Detailed quotes and checks against Coinbase and Robinhood to confirm prices.");
+
+  for(const d of state.snap.desks){
+    const desk=document.getElementById("desk-"+d.key); if(!desk) continue;
+    const boxes={};
+    for(const [k,section] of [["risk",risk],["curves",curves],["prices",prices]]){
+      const b=document.createElement("div"); b.className="yt-moved "+ytDeskClass(d.key); b.dataset.desk=d.key;
+      b.innerHTML='<div class="yt-name"><span class="yt-dot" aria-hidden="true"></span>'+esc(d.label||d.name||d.key)+'</div>';
+      section.querySelector(".deskgrid").appendChild(b); boxes[k]=b;
+    }
+    let target=null;
+    for(const child of Array.from(desk.children)){
+      if(child.tagName==="H3"){
+        const t=child.textContent.trim();
+        if(t==="Risk dial") target=boxes.risk;
+        else if(t.startsWith("Equity curve")||t==="Recent closed trades") target=boxes.curves;
+        else if(t==="Live prices"||t.startsWith("Reference check")) target=boxes.prices;
+        else target=null;
+        if(child===null) continue;
+        if((t==="Risk dial"||t.startsWith("Equity curve")||t==="Live prices") && target){
+          child.remove(); continue;
+        }
+      }
+      if(target) target.appendChild(child);
+    }
+    const detail=document.createElement("div");
+    detail.className="section-why";
+    detail.textContent="Desk run details and remaining history, for a closer look when needed.";
+    const head=desk.querySelector(".desk-head");
+    if(head) head.after(detail);
+  }
+
+  const subtitle=(id,text)=>{
+    const el=document.getElementById(id); if(!el) return;
+    const head=el.querySelector(".panel-head");
+    const p=document.createElement("div"); p.className="section-why"; p.textContent=text;
+    if(head) head.after(p); else el.prepend(p);
+  };
+  const hmSub=document.querySelector("#heatmap > .sub");
+  if(hmSub) hmSub.textContent="What's moving in the last hour. "+hmSub.textContent;
+  subtitle("candles","Price action for the selected market, with your entries, stops and targets.");
+  subtitle("book","Where buyers and sellers are waiting for the selected market.");
+  subtitle("pipeline","Which new ideas are advancing and which were stopped by the desk.");
+  const footer=document.querySelector("footer");
+  if(footer){ const f=document.createElement("div"); f.className="yt-footer-why"; f.textContent="How to read this page and where its data comes from."; footer.prepend(f); }
+
+  const hm=document.getElementById("heatmap"), row=document.querySelector(".chartrow"), pipe=document.getElementById("pipeline");
+  // The main element remains the desk-details grid; wrap it to establish the full order.
+  const wrapper=document.createElement("div");
+  wrapper.className="page-order";
+  main.parentElement.insertBefore(wrapper,main);
+  pipe.classList.add("in-stack");
+  for(const el of [risk,hm,row,pipe,curves,prices]) wrapper.appendChild(el);
+  wrapper.appendChild(main);
+
+  prices.addEventListener("click",e=>{
+    const td=e.target.closest("td.market"); if(!td || !td.closest("table.prices")) return;
+    const box=td.closest(".yt-moved"); if(box) selectMarket(box.dataset.desk,td.textContent.trim(),true);
+  });
+}
+
 function renderPanels(){
   if(!state.panelsBuilt) return;
+  renderYourTrades();
   renderHeatmap(); renderPipeline();
   for(const d of state.snap.desks) renderRisk(d);
   if(chartState.candles && chartState.rows) applyMarkers(chartState.rows);
@@ -1168,6 +1596,9 @@ function updateClock(){
   document.getElementById("clock").textContent=ctS(now);
   if(state.snap) document.getElementById("snapAge").textContent="(" + age(now-state.snap.generatedMs) + " ago)";
 }
+document.getElementById("ytCards").addEventListener("click",e=>{
+  const b=e.target.closest(".yt-card"); if(b) selectMarket(b.dataset.desk,b.dataset.market,true);
+});
 updateClock();
 setInterval(updateClock,1000);
 loadSnap(); pollLive(); poll1h();
